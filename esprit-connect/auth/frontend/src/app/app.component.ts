@@ -1,9 +1,10 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map, merge, of } from 'rxjs';
 import { AuthService } from './core/services/auth.service';
 import { UiI18nService } from './core/services/ui-i18n.service';
+import { ModuleNavigationService } from './core/services/module-navigation.service';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink],
@@ -13,6 +14,7 @@ import { UiI18nService } from './core/services/ui-i18n.service';
 export class AppComponent {
   protected auth = inject(AuthService);
   protected i18n = inject(UiI18nService);
+  private moduleNavigation = inject(ModuleNavigationService);
   private router = inject(Router);
 
   private currentPath = toSignal(
@@ -37,4 +39,17 @@ export class AppComponent {
 
   /** Masquer Connexion / Inscription dans l'en-tête pendant le parcours d'inscription */
   protected hideAuthNav = computed(() => this.currentPath() === '/register');
+
+  constructor() {
+    effect(() => {
+      const path = this.currentPath();
+      if (this.auth.loggedIn() && (path.startsWith('/admin') || path.startsWith('/profile'))) {
+        this.moduleNavigation.goHome();
+      }
+    });
+  }
+
+  protected openModule(module: 'social' | 'mentoring' | 'resources' | 'events'): void {
+    this.moduleNavigation.open(module);
+  }
 }

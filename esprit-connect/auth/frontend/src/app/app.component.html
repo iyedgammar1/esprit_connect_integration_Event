@@ -25,6 +25,10 @@
         @if (auth.isAdmin()) {
           <a routerLink="/admin">{{ i18n.t('admin') }}</a>
         }
+        <button type="button" class="linkish" (click)="openModule('social')">Social</button>
+        <button type="button" class="linkish" (click)="openModule('mentoring')">Mentoring</button>
+        <button type="button" class="linkish" (click)="openModule('resources')">Resources</button>
+        <button type="button" class="linkish" (click)="openModule('events')">Events</button>
         <button type="button" class="linkish" (click)="auth.logout()">{{ i18n.t('logout') }}</button>
       }
     </nav>
