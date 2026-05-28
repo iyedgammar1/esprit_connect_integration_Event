@@ -33,7 +33,7 @@ spring:
 
 app:
   cors:
-    allowed-origins: "http://localhost:4200,http://localhost:4203"
+    allowed-origins: "http://localhost:4200,http://127.0.0.1:4200,http://localhost:4201,http://127.0.0.1:4201,http://localhost:4202,http://127.0.0.1:4202,http://localhost:4203,http://127.0.0.1:4203,http://localhost:4204,http://127.0.0.1:4204"
   jwt:
     secret: ${JWT_SECRET:esprit-connect-super-secret-key-change-in-production-at-least-256-bits}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}   # 24 h

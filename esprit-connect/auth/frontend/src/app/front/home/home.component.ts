@@ -7,6 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { UiI18nService } from '../../core/services/ui-i18n.service';
 import { LangSwitcherComponent } from '../../shared/lang-switcher/lang-switcher.component';
 import { environment } from '../../../environments/environment';
+import { ModuleNavigationService } from '../../core/services/module-navigation.service';
 
 @Component({
   selector: 'app-home',
@@ -19,6 +20,7 @@ export class HomeComponent {
   private readonly ngZone = inject(NgZone);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
+  private readonly moduleNavigation = inject(ModuleNavigationService);
 
   protected auth = inject(AuthService);
   protected i18n = inject(UiI18nService);
@@ -133,7 +135,7 @@ export class HomeComponent {
       next: () => {
         this.loginLoading = false;
         this.closeSignInPanel();
-        void this.router.navigate(this.auth.isAdmin() ? ['/admin'] : ['/profile']);
+        this.moduleNavigation.goHome();
       },
       error: (e: HttpErrorResponse) => {
         this.loginLoading = false;
