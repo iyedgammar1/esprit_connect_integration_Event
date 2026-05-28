@@ -1,0 +1,19 @@
+package com.espritconnect.modules.notification.entity.enums;
+
+public enum NotificationType {
+    NEW_MESSAGE,
+    APPLICATION_UPDATE,
+    EVENT_REMINDER,
+    MENTOR_REQUEST,
+    MENTOR_ACCEPTED,
+    MENTOR_REJECTED,
+    NEW_POST,
+    NEW_COMMENT,
+    NEW_REACTION,
+    ACCOUNT_ACTIVATED,
+    ANNOUNCEMENT,
+    REPORT_PROCESSED,
+    RESOURCE_SUBMITTED,
+    RESOURCE_APPROVED,
+    RESOURCE_REJECTED
+}

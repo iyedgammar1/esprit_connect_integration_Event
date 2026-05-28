@@ -1,0 +1,55 @@
+﻿<aside class="card ai-match-card">
+  <div class="ai-match-header">
+    <span class="ai-badge" aria-hidden="true">AI</span>
+    <div>
+      <h3>AI Mentor Matching</h3>
+      <p>Find the best mentors for your goals</p>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="primary-action"
+    (click)="analyze()"
+    [disabled]="state === 'loading'">
+    {{ state === 'loading' ? 'Analyzing your profile...' : (state === 'success' ? 'Refresh matches' : 'Analyze my profile') }}
+  </button>
+
+  <div class="match-loading" *ngIf="state === 'loading'" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Analyzing your profile...</span>
+  </div>
+
+  <div class="match-empty" *ngIf="state === 'empty'">
+    No AI matches found yet. Complete your profile to improve recommendations.
+  </div>
+
+  <div class="match-empty error" *ngIf="state === 'error'">
+    {{ errorMessage }}
+  </div>
+
+  <section class="matches" *ngIf="state === 'success'">
+    <div class="matches-title">Top AI Matches</div>
+
+    <article class="match-row" *ngFor="let match of matches.slice(0, 3); trackBy: trackByMentor">
+      <div class="match-main">
+        <div class="mentor-name">{{ match.mentorName }}</div>
+        <div class="mentor-role">{{ match.jobTitle || match.companyName || 'Mentor' }}</div>
+      </div>
+      <span class="score-badge">{{ match.matchScore }}%</span>
+
+      <ul class="reasons" *ngIf="match.reasons.length">
+        <li *ngFor="let reason of match.reasons.slice(0, 2)">{{ reason }}</li>
+      </ul>
+
+      <div class="match-actions">
+        <button type="button" class="text-action" (click)="viewMentor(match)">View</button>
+        <button type="button" class="text-action schedule" (click)="schedule(match)">Schedule</button>
+      </div>
+    </article>
+
+    <button type="button" class="see-all" *ngIf="matches.length > 3" (click)="seeAll()">
+      See all AI matches
+    </button>
+  </section>
+</aside>

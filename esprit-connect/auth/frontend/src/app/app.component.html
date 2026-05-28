@@ -1,0 +1,35 @@
+@if (showAppShell()) {
+  <header class="top">
+    <a routerLink="/" class="brand" [attr.aria-label]="i18n.t('heroLine2') + ' — ' + i18n.t('tagline')">
+      <div class="text-brand-logo text-brand-logo--compact">
+        <div class="text-brand-logo__head">
+          <span class="text-brand-logo__line">
+            <span class="text-brand-logo__espr">espr</span><span class="text-brand-logo__tail"
+              ><span class="text-brand-logo__idotless">ı</span><span class="text-brand-logo__t">t</span></span
+            >
+          </span>
+          <p class="text-brand-logo__tag1">{{ i18n.t('tagline') }}</p>
+        </div>
+        <span class="text-brand-logo__rule" aria-hidden="true"></span>
+        <p class="text-brand-logo__tag2">{{ i18n.t('honori') }}</p>
+      </div>
+    </a>
+    <nav>
+      @if (!auth.loggedIn()) {
+        @if (!hideAuthNav()) {
+          <a routerLink="/login">{{ i18n.t('navLogin') }}</a>
+          <a routerLink="/register">{{ i18n.t('navRegister') }}</a>
+        }
+      } @else {
+        <a routerLink="/profile">{{ i18n.t('profile') }}</a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin">{{ i18n.t('admin') }}</a>
+        }
+        <button type="button" class="linkish" (click)="auth.logout()">{{ i18n.t('logout') }}</button>
+      }
+    </nav>
+  </header>
+}
+<main [class.main-landing]="mainLanding()" [class.main-register]="mainRegister()">
+  <router-outlet />
+</main>

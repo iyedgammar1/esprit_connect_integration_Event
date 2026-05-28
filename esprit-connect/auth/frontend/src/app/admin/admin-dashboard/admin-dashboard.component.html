@@ -1,0 +1,55 @@
+<div class="page">
+  <h1>{{ i18n.t('adminStats') }}</h1>
+  @if (err) {
+    <p class="err">{{ err }}</p>
+  }
+
+  @if (pending && pending.pendingCount > 0) {
+    <section class="admin-alert">
+      <h2 class="admin-alert__title">{{ i18n.t('adminPendingTitle') }}</h2>
+      <p class="admin-alert__body">
+        <strong>{{ pending.pendingCount }}</strong>
+        {{ i18n.t('adminPendingBody') }}
+        <strong>espritconnect.tn</strong>
+        {{ i18n.t('adminPendingWait') }}
+      </p>
+      <ul class="admin-alert__list">
+        @for (u of pending.recentPending; track u.id) {
+          <li>
+            <a [routerLink]="['/admin/registration-requests', u.id]">
+              {{ u.firstName }} {{ u.lastName }} — {{ u.email }}
+            </a>
+          </li>
+        }
+      </ul>
+      <a routerLink="/admin/users" [queryParams]="{ status: 'PENDING_ADMIN_REVIEW' }" class="admin-alert__link">
+        {{ i18n.t('adminViewPending') }}
+      </a>
+    </section>
+  }
+
+  @if (stats) {
+    <p class="total">{{ i18n.t('adminTotalUsers') }} <strong>{{ stats.totalUsers }}</strong></p>
+    @if (stats.pendingAdminReview) {
+      <p class="pending-hint">{{ i18n.t('adminPendingCount') }} <strong>{{ stats.pendingAdminReview }}</strong></p>
+    }
+    <div class="grid">
+      <section>
+        <h2>{{ i18n.t('adminByStatus') }}</h2>
+        <ul>
+          @for (row of entries(stats.usersByStatus); track row.key) {
+            <li><span class="k">{{ row.key }}</span> : {{ row.value }}</li>
+          }
+        </ul>
+      </section>
+      <section>
+        <h2>{{ i18n.t('adminByRole') }}</h2>
+        <ul>
+          @for (row of entries(stats.usersByRole); track row.key) {
+            <li><span class="k">{{ row.key }}</span> : {{ row.value }}</li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+</div>

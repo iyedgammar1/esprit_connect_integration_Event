@@ -1,0 +1,83 @@
+﻿<div class="video-call-overlay" *ngIf="state.visible">
+  <section class="join-meeting-window" *ngIf="state.step === 'ready'" role="dialog" aria-modal="true" aria-label="Join meeting">
+    <button type="button" class="meeting-close" aria-label="Fermer la fenetre" (click)="cancelReady()">&times;</button>
+    <div class="join-side">
+      <span class="call-kicker">Appel video</span>
+      <h2>{{ state.remoteName }}</h2>
+      <p class="call-status waiting">{{ state.statusLabel || 'En attente' }}</p>
+      <h3>{{ state.meetingId }}</h3>
+      <p class="join-target">Appel vers {{ state.remoteName }}</p>
+      <button type="button" class="join-meeting-button" (click)="joinCall()">
+        <span class="ec-icon icon-video" aria-hidden="true"></span>
+        Demarrer l'appel
+      </button>
+      <div class="meeting-controls labeled">
+        <button type="button" [class.off]="!state.isMicEnabled" (click)="toggleMic()">
+          <span class="ec-icon icon-mic" aria-hidden="true"></span>
+          <span>{{ state.isMicEnabled ? 'Couper le micro' : 'Activer le micro' }}</span>
+        </button>
+        <button type="button" [class.off]="!state.isCameraEnabled" (click)="toggleCamera()">
+          <span class="ec-icon icon-video" aria-hidden="true"></span>
+          <span>{{ state.isCameraEnabled ? 'Desactiver la camera' : 'Activer la camera' }}</span>
+        </button>
+        <button type="button" class="ghost-danger" [disabled]="!state.isCameraEnabled" (click)="stopVideo()">
+          <span class="ec-icon icon-video" aria-hidden="true"></span>
+          <span>Arreter la video</span>
+        </button>
+      </div>
+      <p class="device-optional">Micro et camera optionnels. Vous pourrez les activer ou les desactiver pendant l'appel.</p>
+      <p class="device-error" *ngIf="state.mediaError">{{ state.mediaError }}</p>
+    </div>
+    <div class="join-preview">
+      <video #previewVideo class="join-preview-video" autoplay muted playsinline></video>
+      <div class="initials-avatar" *ngIf="!state.isCameraEnabled">{{ state.localInitials || state.localName?.slice(0, 2) || 'EC' }}</div>
+      <span class="video-label">Vous</span>
+    </div>
+  </section>
+
+  <section class="active-call-window" *ngIf="state.step === 'ringing' || state.step === 'active'" role="dialog" aria-modal="true" aria-label="Active meeting">
+    <div class="call-top-strip">
+      <strong>{{ state.remoteName }}</strong>
+      <span class="call-status" [class.active]="state.step === 'active'" [class.waiting]="state.step === 'ringing'">{{ state.statusLabel }}</span>
+      <span>{{ timerDisplay }}</span>
+    </div>
+    <div class="call-video-area">
+      <div class="remote-call-surface">
+        <video #remoteVideo class="remote-video" autoplay playsinline></video>
+        <div class="remote-avatar" *ngIf="!state.hasRemoteVideo">{{ state.remoteInitials }}</div>
+        <span class="video-label remote-name">{{ state.remoteName }}</span>
+      </div>
+      <div class="participant-tile self-tile">
+        <video #localVideo class="tile-self-video" autoplay muted playsinline></video>
+        <div class="tile-avatar" *ngIf="!state.isCameraEnabled">{{ state.localInitials || 'EC' }}</div>
+        <span class="tile-muted" *ngIf="!state.isMicEnabled">M</span>
+        <strong>{{ state.localName }}</strong>
+      </div>
+    </div>
+    <p class="device-error active-error" *ngIf="state.mediaError">{{ state.mediaError }}</p>
+    <div class="active-call-controls">
+      <button type="button" [class.off]="!state.isMicEnabled" (click)="toggleMic()">
+        <span class="ec-icon icon-mic" aria-hidden="true"></span>
+        <small>{{ state.isMicEnabled ? 'Couper' : 'Micro' }}</small>
+      </button>
+      <button type="button" [class.off]="!state.isCameraEnabled" (click)="toggleCamera()">
+        <span class="ec-icon icon-video" aria-hidden="true"></span>
+        <small>{{ state.isCameraEnabled ? 'Camera' : 'Activer' }}</small>
+      </button>
+      <button type="button" class="stop-video" [disabled]="!state.isCameraEnabled" (click)="stopVideo()">
+        <span class="ec-icon icon-video" aria-hidden="true"></span>
+        <small>Stop video</small>
+      </button>
+      <button type="button" class="active-hangup" (click)="endCall()">
+        <span class="ec-icon icon-phone" aria-hidden="true"></span>
+        <small>Raccrocher</small>
+      </button>
+    </div>
+  </section>
+
+  <section class="ended-call-window" *ngIf="state.step === 'ended' || state.step === 'declined'" role="dialog" aria-modal="true">
+    <span class="call-kicker">Statut de l'appel</span>
+    <h3>{{ state.endedNotice || state.statusLabel }}</h3>
+    <button type="button" class="btn-red" (click)="closeEnded()">Fermer la fenetre</button>
+  </section>
+</div>

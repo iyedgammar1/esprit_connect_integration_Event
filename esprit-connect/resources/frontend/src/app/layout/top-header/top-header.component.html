@@ -1,0 +1,165 @@
+<nav class="ec-navbar d-flex align-items-center px-3" (click)="$event.stopPropagation()">
+  <div class="container-fluid d-flex align-items-center justify-content-between p-0" style="max-width:1400px;margin:0 auto">
+
+    <!-- Brand -->
+    <a class="d-flex align-items-center text-decoration-none" routerLink="/">
+      <span style="font-size:1.5rem;font-weight:800;letter-spacing:-0.04em;color:#ED1C24">
+        esprit<span style="color:#ED1C24">›</span>
+      </span>
+      <span class="ms-2 d-none d-md-inline" style="font-size:0.7rem;color:var(--muted);font-weight:500;line-height:1.1;border-left:1px solid var(--card-border);padding-left:8px">
+        Se former<br/>autrement
+      </span>
+    </a>
+
+    <!-- Actions -->
+    <div class="d-flex align-items-center gap-2">
+
+      <!-- Dark Mode Toggle -->
+      <button type="button" class="btn-dark-toggle" (click)="toggleDarkMode()" [title]="darkMode() ? 'Mode clair' : 'Mode sombre'">
+        <i class="bi" [class.bi-sun-fill]="darkMode()" [class.bi-moon-stars-fill]="!darkMode()"></i>
+      </button>
+
+      <!-- Admin Dropdown -->
+      <div class="dropdown" *ngIf="isAdmin()">
+        <button type="button" class="btn btn-sm d-flex align-items-center gap-1"
+                style="background:var(--bg);border:1px solid var(--card-border);color:var(--text-2);padding:6px 12px;border-radius:var(--r-sm)"
+                (click)="toggleAdmin(); $event.stopPropagation()">
+          <i class="bi bi-shield-lock-fill" style="color:var(--primary)"></i>
+          <span style="font-weight:600;font-size:0.82rem">Admin</span>
+          <i class="bi bi-caret-down-fill" style="font-size:0.65rem;opacity:0.6"></i>
+        </button>
+        <div *ngIf="adminOpen()" class="dropdown-menu show" style="position:absolute;margin-top:6px">
+          <a class="dropdown-item" href="javascript:void(0)" (click)="goSocial('/admin/reports')">
+            <i class="bi bi-shield-fill me-2"></i>Modération
+          </a>
+          <a class="dropdown-item" href="javascript:void(0)" (click)="goSocial('/admin/stats')">
+            <i class="bi bi-bar-chart-fill me-2"></i>Statistiques
+          </a>
+          <a class="dropdown-item" href="javascript:void(0)" (click)="goSocial('/admin/users')">
+            <i class="bi bi-people-fill me-2"></i>Utilisateurs
+          </a>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="position-relative">
+        <button type="button" class="btn-dark-toggle position-relative"
+                (click)="toggleNotif(); $event.stopPropagation()" aria-label="Notifications">
+          <i class="bi bi-bell-fill"></i>
+          @if (unread() > 0) {
+            <span class="position-absolute"
+                  style="top:2px;right:2px;width:8px;height:8px;background:var(--brand);border-radius:50%;border:2px solid var(--card)"></span>
+          }
+        </button>
+
+        @if (notifOpen()) {
+          <div class="ec-card p-0 position-absolute"
+               style="top:48px;right:0;min-width:340px;max-height:420px;overflow-y:auto;z-index:1050"
+               (click)="$event.stopPropagation()">
+            <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="border-color:var(--card-border)!important">
+              <strong style="font-size:0.88rem">Notifications</strong>
+              @if (unread() > 0) {
+                <button type="button" class="btn btn-sm p-0 text-decoration-underline"
+                        style="color:var(--primary);font-size:0.78rem;background:none;border:none"
+                        (click)="markAllRead($event)">Tout marquer lu</button>
+              }
+            </div>
+            @if (notifLoading()) {
+              <p class="text-center py-4 text-muted small mb-0">Chargement…</p>
+            } @else if (items().length) {
+              <ul class="list-unstyled mb-0">
+                @for (n of items(); track n.id) {
+                  <li [class.bg-light]="!n.read" style="border-bottom:1px solid var(--card-border)">
+                    <button type="button" class="btn w-100 text-start p-3"
+                            style="background:transparent;border:0"
+                            (click)="handleNotifClick(n, $event)">
+                      <div class="d-flex gap-2">
+                        <span style="font-size:1.2rem">
+                          @if (n.type === 'RESOURCE_SUBMITTED') { 📋 }
+                          @else if (n.type === 'RESOURCE_APPROVED') { ✅ }
+                          @else if (n.type === 'RESOURCE_REJECTED') { ❌ }
+                          @else { 🔔 }
+                        </span>
+                        <div class="flex-grow-1" style="min-width:0">
+                          <div class="fw-semibold" style="font-size:0.85rem">{{ n.title }}</div>
+                          <div class="text-muted small">{{ n.body }}</div>
+                          <time class="text-muted" style="font-size:0.7rem">{{ n.createdAt | date:'short' }}</time>
+                        </div>
+                      </div>
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="text-center py-4 text-muted small mb-0">Aucune notification récente.</p>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- User avatar + name + role -->
+      <div class="d-flex align-items-center gap-2 ps-2" style="border-left:1px solid var(--card-border)">
+        <div class="ec-avatar ec-avatar-md"
+             [ngClass]="getAvatarClass(user()?.displayName || user()?.email || 'U')">
+          {{ (user()?.displayName || user()?.email || 'U').charAt(0).toUpperCase() }}
+        </div>
+        <div class="d-none d-md-flex flex-column" style="line-height:1.15">
+          <span class="fw-semibold" style="font-size:0.82rem;color:var(--text)">
+            {{ user()?.displayName || user()?.email }}
+          </span>
+          <span style="font-size:0.62rem;font-weight:700;letter-spacing:0.08em;color:var(--brand)">
+            {{ user()?.role?.replace('ROLE_', '') }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Logout -->
+      <button type="button" class="btn btn-sm d-flex align-items-center gap-1 btn-logout"
+              style="background:transparent;border:1px solid var(--card-border);color:var(--muted);padding:6px 12px;border-radius:var(--r-sm);font-size:0.8rem;font-weight:600"
+              (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i>
+        <span class="d-none d-md-inline">Déconnexion</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Review modal (admin) — inchangé fonctionnellement -->
+@if (reviewOpen()) {
+  <div class="review-overlay" (click)="closeReview()" style="position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px">
+    <div class="ec-card p-0" style="max-width:560px;width:100%;max-height:92vh;overflow:auto" (click)="$event.stopPropagation()">
+      <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="border-color:var(--card-border)!important">
+        <h2 style="font-size:1.05rem;margin:0;font-weight:700">Examen de la ressource</h2>
+        <button type="button" class="btn-close" (click)="closeReview()"></button>
+      </div>
+      @if (reviewLoading()) {
+        <p class="text-center py-5 text-muted">Chargement…</p>
+      } @else if (reviewResource()) {
+        <div class="p-3">
+          <p><strong>Titre :</strong> {{ reviewResource()!.title }}</p>
+          <p><strong>Description :</strong> {{ reviewResource()!.description }}</p>
+          <p><strong>Soumis par :</strong> {{ reviewResource()!.authorName }}</p>
+          @if (reviewResource()!.documentUrl) {
+            <p><strong>Document :</strong> <a [href]="reviewResource()!.documentUrl" target="_blank">{{ reviewResource()!.documentUrl }}</a></p>
+          }
+        </div>
+        @if (reviewResource()!.status === 'PENDING') {
+          <div class="p-3 border-top" style="border-color:var(--card-border)!important">
+            <label class="form-label small">Motif du refus (optionnel)</label>
+            <textarea class="form-control mb-3" rows="2"
+                      [value]="reviewNote()"
+                      (input)="reviewNote.set($any($event.target).value)"></textarea>
+            <div class="d-flex gap-2 justify-content-end">
+              <button class="btn btn-outline-danger" [disabled]="reviewSubmitting()" (click)="rejectReview()">❌ Refuser</button>
+              <button class="btn btn-primary" [disabled]="reviewSubmitting()" (click)="approveReview()">✅ Approuver</button>
+            </div>
+          </div>
+        } @else {
+          <div class="p-3 border-top text-end" style="border-color:var(--card-border)!important">
+            <button class="btn btn-secondary" (click)="closeReview()">Fermer</button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}

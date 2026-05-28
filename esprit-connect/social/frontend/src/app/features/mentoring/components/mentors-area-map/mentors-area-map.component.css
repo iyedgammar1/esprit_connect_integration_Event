@@ -1,0 +1,340 @@
+.map-shell {
+  position: relative;
+  border-radius: 12px;
+  /* overflow:hidden is required here for two reasons:
+     1. It clips the Leaflet tile layer to the rounded-corner container.
+     2. It does NOT interfere with Leaflet's tile rendering.
+     The previous attempt used clip-path:inset(0) + overflow:visible, which
+     created a GPU compositing conflict: Leaflet's tile pane uses
+     transform:translate3d() (its own compositor layer) and Chrome does not
+     correctly apply a parent clip-path to a child GPU layer, causing tiles
+     to appear only at the map center instead of covering the full viewport. */
+  overflow: hidden;
+  background: #e8e8e8;
+  isolation: isolate;
+  z-index: 0;
+}
+
+.map-shell.compact {
+  min-height: 220px;
+}
+
+.map-shell::before,
+.map-shell::after {
+  content: none !important;
+}
+
+.map-host {
+  width: 100%;
+  height: 280px;
+  /* Ensure the host element itself never collapses to 0 height before
+     Leaflet measures it, which is what causes the "half-tile" regression. */
+  min-height: 280px;
+  display: block;
+}
+
+.map-shell.compact .map-host {
+  height: 220px;
+  min-height: 220px;
+}
+
+.map-zoom-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.zoom-btn {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: #fff;
+  color: #333;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoom-btn + .zoom-btn {
+  border-top: 1px solid #e5e5e5;
+}
+
+.mentor-list-popup {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  transform: translateX(-50%);
+  z-index: 650;
+  width: min(92%, 360px);
+  max-height: 280px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.location-info-popup {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  transform: translateX(-50%);
+  z-index: 650;
+  width: min(92%, 340px);
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.location-info-head {
+  display: grid;
+  grid-template-columns: 24px 1fr 24px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #eee;
+}
+
+.location-info-head strong {
+  font-size: 14px;
+  color: #333;
+  font-weight: 600;
+}
+
+.location-info-address {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #666;
+  padding: 10px 14px;
+  border-bottom: 1px solid #eee;
+}
+
+.location-info-action {
+  width: 100%;
+  border: 0;
+  background: #fafafa;
+  color: #1a73e8;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.location-info-action:hover {
+  background: #f3f3f3;
+}
+
+.mentor-list-head {
+  display: grid;
+  grid-template-columns: 24px 1fr 24px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #eee;
+}
+
+.mentor-list-head strong {
+  font-size: 12px;
+  color: #555;
+  font-weight: 500;
+}
+
+.location-link {
+  border: 0;
+  background: #fafafa;
+  color: #1a73e8;
+  font-size: 11px;
+  text-align: left;
+  padding: 8px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid #eee;
+}
+
+.location-link:hover {
+  background: #f3f3f3;
+}
+
+.mentor-list-body {
+  overflow-y: auto;
+  max-height: 210px;
+}
+
+.mentor-list-item {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.mentor-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ddd center/cover no-repeat;
+}
+
+.mentor-list-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mentor-list-meta strong {
+  font-size: 13px;
+  color: #333;
+}
+
+.mentor-list-meta span {
+  font-size: 11px;
+  color: #888;
+}
+
+.popup-close {
+  border: 0;
+  background: transparent;
+  color: #999;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  justify-self: end;
+}
+
+/* Guarantee the custom element itself is a proper block container */
+:host {
+  display: block;
+  width: 100%;
+}
+
+:host ::ng-deep .leaflet-container {
+  background: #dfe6e9;
+}
+
+:host ::ng-deep .leaflet-tile-pane,
+:host ::ng-deep .leaflet-tile {
+  opacity: 1 !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+}
+
+:host ::ng-deep .leaflet-tile-pane {
+  z-index: 200;
+}
+
+:host ::ng-deep .leaflet-overlay-pane {
+  z-index: 400;
+}
+
+:host ::ng-deep .leaflet-marker-pane {
+  z-index: 600;
+}
+
+:host ::ng-deep .mentor-cluster-marker {
+  background: transparent;
+  border: 0;
+}
+
+:host ::ng-deep .map-marker-root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 56px;
+  text-align: center;
+}
+
+:host ::ng-deep .marker-user-plus {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+  display: block;
+}
+
+:host ::ng-deep .marker-user-plus .user-plus-svg {
+  width: 52px;
+  height: 52px;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+}
+
+:host ::ng-deep .marker-place-label {
+  margin-top: 2px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.92);
+  color: #222;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  max-width: 90px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:host ::ng-deep .marker-place-label:hover {
+  color: #1a73e8;
+  text-decoration: underline;
+}
+
+:host ::ng-deep .picker-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ec-red);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
+  display: block;
+}
+
+:host ::ng-deep .mentor-location-leaflet-popup .leaflet-popup-content-wrapper {
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  padding: 0;
+}
+
+:host ::ng-deep .mentor-location-leaflet-popup .leaflet-popup-content {
+  margin: 12px 14px;
+  min-width: 200px;
+}
+
+:host ::ng-deep .leaflet-location-title {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #222;
+  margin-bottom: 6px;
+}
+
+:host ::ng-deep .leaflet-location-address {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #555;
+}
+
+:host ::ng-deep .leaflet-maps-link {
+  color: #1a73e8;
+  font-size: 12px;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+:host ::ng-deep .leaflet-maps-link:hover {
+  text-decoration: underline;
+}
+
+:host ::ng-deep .leaflet-popup-pane {
+  z-index: 700;
+}

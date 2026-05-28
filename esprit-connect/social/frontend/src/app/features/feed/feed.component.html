@@ -1,0 +1,410 @@
+<!-- ============================================================
+     Feed – Layout Esprit Connect (3 colonnes)
+     ============================================================ -->
+<div class="esprit-feed-layout">
+
+  <!-- ===================== LEFT SIDEBAR ===================== -->
+  <div class="esprit-left-sidebar-col esprit-sidebar-sticky">
+
+    <!-- User Profile -->
+    <div class="ec-card p-3 mb-2" *ngIf="authService.isLoggedIn()">
+      <div class="d-flex flex-column align-items-center pb-2 mb-2" style="border-bottom:1px solid var(--card-border)">
+        <div class="ec-avatar ec-avatar-xl mb-2 mt-1"
+             [ngClass]="getAvatarClass(authService.getCurrentUser()?.fullName || 'U')">
+          {{ authService.getCurrentUser()?.fullName?.charAt(0) }}
+        </div>
+        <div class="fw-semibold text-center" style="color:var(--text);font-size:0.9rem">
+          {{ authService.getCurrentUser()?.fullName }}
+        </div>
+        <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+                     background:#FFF5F5;color:#ED1C24;padding:2px 8px;border-radius:4px;margin-top:4px">
+          {{ authService.getCurrentUser()?.role }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="ec-card p-2 mb-2">
+      <a class="esprit-nav-item" routerLink="/home" routerLinkActive="feed-active">
+        <i class="bi bi-house-fill"></i><span>Home</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/feed"
+         routerLinkActive="feed-active" [routerLinkActiveOptions]="{exact:true}">
+        <i class="bi bi-rss-fill"></i><span>Feed</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/profile" routerLinkActive="feed-active">
+        <i class="bi bi-person-circle"></i><span>Mon Profil</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/my-posts" routerLinkActive="feed-active">
+        <i class="bi bi-journal-text"></i><span>Mes Publications</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/bookmarks" routerLinkActive="feed-active">
+        <i class="bi bi-bookmark-fill"></i><span>Favoris</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/notifications" routerLinkActive="feed-active" *ngIf="authService.isLoggedIn()">
+        <i class="bi bi-bell-fill"></i><span>Notifications</span>
+      </a>
+
+      <!-- Mentoring (expandable) -->
+      <div class="esprit-nav-item" (click)="toggleMenu('mentoring')">
+        <i class="bi bi-mortarboard-fill"></i>
+        <span class="flex-grow-1">Mentorat</span>
+        <i class="bi" [ngClass]="openMenus['mentoring'] ? 'bi-chevron-up' : 'bi-chevron-down'"
+           style="font-size:0.7rem;opacity:0.6"></i>
+      </div>
+      <div *ngIf="openMenus['mentoring']" class="esprit-nav-sub">
+        <a routerLink="/mentoring/find">Trouver un mentor</a>
+        <a routerLink="/mentoring/relationships">Relations de mentorat</a>
+        <a routerLink="/mentoring/settings">Paramètres</a>
+        <a routerLink="/mentoring/mentors">Annuaire des mentors</a>
+      </div>
+
+      <!-- Jobs (expandable) -->
+      <div class="esprit-nav-item" (click)="toggleMenu('jobs')">
+        <i class="bi bi-briefcase-fill"></i>
+        <span class="flex-grow-1">Offres d'emploi</span>
+        <i class="bi" [ngClass]="openMenus['jobs'] ? 'bi-chevron-up' : 'bi-chevron-down'"
+           style="font-size:0.7rem;opacity:0.6"></i>
+      </div>
+      <div *ngIf="openMenus['jobs']" class="esprit-nav-sub">
+        <a routerLink="/feed" [queryParams]="{filter: 'JOB_SHARE'}">Toutes les offres</a>
+        <a routerLink="/search" [queryParams]="{q: 'stage'}">Stages</a>
+        <a routerLink="/search" [queryParams]="{q: 'CDI'}">CDI / CDD</a>
+      </div>
+
+      <a class="esprit-nav-item" routerLink="/feed" [queryParams]="{filter: 'ARTICLE'}" routerLinkActive="feed-active">
+        <i class="bi bi-images"></i><span>Photos</span>
+      </a>
+
+      <!-- Groups (expandable) -->
+      <div class="esprit-nav-item" (click)="toggleMenu('groups')">
+        <i class="bi bi-people-fill"></i>
+        <span class="flex-grow-1">Groupes</span>
+        <i class="bi" [ngClass]="openMenus['groups'] ? 'bi-chevron-up' : 'bi-chevron-down'"
+           style="font-size:0.7rem;opacity:0.6"></i>
+      </div>
+      <div *ngIf="openMenus['groups']" class="esprit-nav-sub">
+        <a routerLink="/members">Mes groupes</a>
+        <a routerLink="/search">Découvrir</a>
+      </div>
+
+      <!-- Events (expandable) -->
+      <div class="esprit-nav-item" (click)="toggleMenu('events')">
+        <i class="bi bi-calendar-event-fill"></i>
+        <span class="flex-grow-1">Événements</span>
+        <i class="bi" [ngClass]="openMenus['events'] ? 'bi-chevron-up' : 'bi-chevron-down'"
+           style="font-size:0.7rem;opacity:0.6"></i>
+      </div>
+      <div *ngIf="openMenus['events']" class="esprit-nav-sub">
+        <a href="javascript:void(0)" (click)="openEvents('/events')">Calendrier</a>
+        <a href="javascript:void(0)" (click)="openEvents('/events')">À venir</a>
+      </div>
+
+      <a class="esprit-nav-item" href="javascript:void(0)" (click)="openResources()" style="cursor:pointer">
+        <i class="bi bi-folder-fill"></i><span>Ressources</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/home" routerLinkActive="feed-active">
+        <i class="bi bi-info-circle-fill"></i><span>Info & Support</span>
+      </a>
+    </div>
+
+    <!-- Admin links -->
+    <div class="ec-card p-2 mb-2" *ngIf="authService.isAdmin()">
+      <a class="esprit-nav-item" routerLink="/admin/reports" routerLinkActive="feed-active">
+        <i class="bi bi-shield-fill"></i><span>Modération</span>
+      </a>
+      <a class="esprit-nav-item" routerLink="/admin/stats" routerLinkActive="feed-active">
+        <i class="bi bi-bar-chart-fill"></i><span>Statistiques</span>
+      </a>
+    </div>
+
+    <!-- Who's Online -->
+    <div class="ec-card p-3 mb-2" *ngIf="onlineUsers.length > 0">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="online-indicator"></span>
+        <span style="font-size:0.75rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em">
+          En ligne
+        </span>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        <div *ngFor="let u of onlineUsers.slice(0,5)" class="d-flex align-items-center gap-2">
+          <div class="position-relative flex-shrink-0">
+            <div class="ec-avatar ec-avatar-sm" [ngClass]="u.cls">{{ u.name.charAt(0) }}</div>
+            <span style="position:absolute;bottom:0;right:0;width:9px;height:9px;background:#22c55e;
+                         border:2px solid white;border-radius:50%;display:block"></span>
+          </div>
+          <span style="font-size:0.82rem;color:var(--text-2)">{{ u.name.split(' ')[0] }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guest CTA -->
+    <div class="ec-card p-3 text-center" *ngIf="!authService.isLoggedIn()">
+      <i class="bi bi-people-fill" style="font-size:2rem;color:#ED1C24;opacity:0.7"></i>
+      <p class="fw-semibold mt-2 mb-1" style="font-size:0.9rem;color:var(--text)">Rejoignez Esprit Connect</p>
+      <a routerLink="/login" class="btn btn-primary btn-sm w-100 mb-2">Se connecter</a>
+      <a routerLink="/register" class="btn btn-outline-primary btn-sm w-100">S'inscrire</a>
+    </div>
+  </div>
+
+  <!-- ===================== CENTER FEED ===================== -->
+  <div>
+
+    <!-- Feed Header -->
+    <div class="esprit-feed-header">
+      <div>
+        <h5 class="fw-bold mb-0" style="color:var(--text);font-size:1.05rem">Mon Fil</h5>
+        <p class="mb-0" style="font-size:0.75rem;color:var(--muted)">
+          {{ posts.length }} publication{{ posts.length !== 1 ? 's' : '' }}
+        </p>
+      </div>
+      <!-- Search + autocomplete -->
+      <div class="feed-search-wrap position-relative">
+        <i class="bi bi-search" style="color:#94a3b8;font-size:0.85rem;flex-shrink:0"></i>
+        <input #searchInput type="text" placeholder="Rechercher…"
+               [(ngModel)]="searchKeyword"
+               (ngModelChange)="onSearchInput()"
+               (keyup.enter)="onSearch()"
+               (blur)="showSuggestions = false"
+               autocomplete="off" />
+        <button *ngIf="searchKeyword"
+                (click)="clearFilters()"
+                style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:0;line-height:1">
+          <i class="bi bi-x"></i>
+        </button>
+        <!-- Autocomplete dropdown -->
+        <div *ngIf="showSuggestions && suggestions.length > 0" class="ac-dropdown">
+          <div *ngFor="let s of suggestions" class="ac-item" (mousedown)="pickSuggestion(s)">
+            <i class="bi" [ngClass]="s.length < 30 ? 'bi-hash' : 'bi-file-text'"
+               style="color:#94a3b8;font-size:0.8rem;flex-shrink:0"></i>
+            <span>{{ s }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="feed-filter-tabs">
+      <button *ngFor="let f of filters"
+              class="feed-filter-btn"
+              [class.active]="activeFilter === f.key"
+              [style.--fc]="f.color"
+              [style.--fb]="f.bg"
+              (click)="setFilter(f.key)">
+        <span class="ffb-icon-wrap">
+          <i class="bi" [ngClass]="f.icon"></i>
+        </span>
+        <span class="ffb-label">{{ f.label }}</span>
+      </button>
+    </div>
+
+    <!-- Active tag badge -->
+    <div *ngIf="activeTag" class="mb-2 d-flex align-items-center gap-2">
+      <span style="background:#FFF5F5;color:#ED1C24;padding:4px 12px;border-radius:20px;font-size:0.82rem;font-weight:600">
+        <i class="bi bi-hash"></i>{{ activeTag }}
+      </span>
+      <button class="btn btn-link btn-sm text-muted p-0 text-decoration-none"
+              (click)="clearFilters()">
+        <i class="bi bi-x"></i> Effacer
+      </button>
+    </div>
+
+    <!-- Stories Bar -->
+    <div class="ec-card mb-2 px-3 pt-3 pb-1" *ngIf="authService.isLoggedIn()">
+      <div class="ec-stories">
+
+        <!-- Your story bubble -->
+        <div class="ec-story" (click)="openStoryCreator()" style="cursor:pointer">
+          <div class="ec-story-ring new-story" [class.has-story]="hasMyStory()">
+            <div class="ec-story-inner">
+              <div class="ec-avatar ec-avatar-lg w-100 h-100"
+                   [ngClass]="getAvatarClass(authService.getCurrentUser()?.fullName || 'U')"
+                   style="border-radius:50%;position:relative">
+                {{ authService.getCurrentUser()?.fullName?.charAt(0) | uppercase }}
+                <span style="position:absolute;bottom:-2px;right:-2px;width:18px;height:18px;background:#ED1C24;
+                             border-radius:50%;border:2px solid white;display:flex;align-items:center;justify-content:center">
+                  <i class="bi bi-plus text-white" style="font-size:0.65rem;font-weight:900"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+          <span class="ec-story-label" style="color:#ED1C24;font-weight:600">Votre story</span>
+        </div>
+
+        <!-- Other users' story groups -->
+        <div *ngFor="let group of storyGroups; let gi = index"
+             class="ec-story" (click)="openViewer(gi)" style="cursor:pointer">
+          <div class="ec-story-ring" [class.seen]="group.seen">
+            <div class="ec-story-inner">
+              <div class="ec-avatar ec-avatar-lg w-100 h-100"
+                   [ngClass]="getAvatarClass(group.authorName)"
+                   style="border-radius:50%">
+                {{ group.authorName.charAt(0) | uppercase }}
+              </div>
+            </div>
+          </div>
+          <span class="ec-story-label">{{ group.authorName.split(' ')[0] }}</span>
+        </div>
+
+        <!-- Placeholders when no stories yet -->
+        <ng-container *ngIf="storyGroups.length === 0 && !loading">
+          <div *ngFor="let p of placeholderStories" class="ec-story">
+            <div class="ec-story-ring new-story">
+              <div class="ec-story-inner">
+                <div class="ec-avatar ec-avatar-lg w-100 h-100" [ngClass]="p.cls"
+                     style="border-radius:50%;opacity:0.35">{{ p.letter }}</div>
+              </div>
+            </div>
+            <span class="ec-story-label" style="opacity:0.35">{{ p.name }}</span>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Story Creator Modal -->
+    <app-story-creator *ngIf="showStoryCreator"
+                       (created)="onStoryCreated($event)"
+                       (closed)="showStoryCreator = false">
+    </app-story-creator>
+
+    <!-- Story Viewer -->
+    <app-story-viewer *ngIf="showStoryViewer && storyGroups.length > 0"
+                      [groups]="storyGroups"
+                      [initialGroupIndex]="viewerGroupIndex"
+                      (closedEvent)="onViewerClosed()">
+    </app-story-viewer>
+
+    <!-- Create Post -->
+    <app-create-post (postCreated)="onPostCreated($event)"></app-create-post>
+
+    <!-- Skeleton Loading -->
+    <ng-container *ngIf="loading">
+      <div *ngFor="let s of [1,2,3]" class="post-card mb-2 p-3">
+        <div class="d-flex gap-3 align-items-center mb-3">
+          <span class="ec-skeleton" style="width:44px;height:44px;border-radius:50%;flex-shrink:0"></span>
+          <div class="flex-grow-1">
+            <span class="ec-skeleton d-block mb-2" style="height:13px;width:38%"></span>
+            <span class="ec-skeleton d-block" style="height:11px;width:22%"></span>
+          </div>
+        </div>
+        <span class="ec-skeleton d-block mb-2" style="height:13px"></span>
+        <span class="ec-skeleton d-block mb-2" style="height:13px;width:88%"></span>
+        <span class="ec-skeleton d-block mb-3" style="height:13px;width:62%"></span>
+        <div class="d-flex gap-2">
+          <span class="ec-skeleton d-block" style="height:32px;width:90px;border-radius:8px"></span>
+          <span class="ec-skeleton d-block" style="height:32px;width:90px;border-radius:8px"></span>
+          <span class="ec-skeleton d-block" style="height:32px;width:90px;border-radius:8px"></span>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Empty state -->
+    <div *ngIf="!loading && posts.length === 0" class="ec-card p-5 text-center">
+      <i class="bi bi-journal-text text-muted" style="font-size:3rem;opacity:0.35"></i>
+      <p class="fw-semibold mt-3 mb-1" style="color:var(--text)">Aucune publication</p>
+      <p class="small text-muted mb-3">Soyez le premier à partager quelque chose !</p>
+      <a *ngIf="!authService.isLoggedIn()" routerLink="/login" class="btn btn-primary rounded-pill px-4">
+        Se connecter pour publier
+      </a>
+    </div>
+
+    <!-- Posts list -->
+    <app-post-card
+      *ngFor="let post of posts"
+      [post]="post"
+      (tagClicked)="filterByTag($event)"
+      (postDeleted)="onPostDeleted($event)">
+    </app-post-card>
+
+    <!-- Infinite scroll sentinel -->
+    <div #scrollSentinel style="height:1px"></div>
+
+    <!-- Loading more spinner -->
+    <div *ngIf="loadingMore" class="text-center py-3">
+      <div class="spinner-border spinner-border-sm" style="color:#ED1C24;width:20px;height:20px;border-width:2px"></div>
+    </div>
+
+    <!-- End of feed -->
+    <div *ngIf="!loadingMore && !hasMore && posts.length > 0"
+         class="text-center py-3" style="font-size:0.78rem;color:var(--muted)">
+      <i class="bi bi-check-circle me-1"></i> Vous avez tout vu !
+    </div>
+  </div>
+
+  <!-- ===================== RIGHT SIDEBAR ===================== -->
+  <div class="esprit-right-sidebar-col esprit-sidebar-sticky">
+
+    <!-- Recent Jobs -->
+    <div class="ec-card p-3 mb-2">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-bold" style="font-size:0.85rem;color:var(--text)">Offres Récentes</span>
+          <span class="badge-new-label">NOUVEAU</span>
+        </div>
+        <a [routerLink]="['/feed']" [queryParams]="{filter:'JOB_SHARE'}" class="view-all-link">VOIR</a>
+      </div>
+      <div *ngFor="let job of recentJobs" class="job-item-row">
+        <div class="job-logo-box">{{ job.logo }}</div>
+        <div class="flex-grow-1">
+          <div class="job-title-link">{{ job.title }}</div>
+          <div class="job-company-name">{{ job.company }}</div>
+        </div>
+        <span style="font-size:0.68rem;background:var(--bg-2);color:var(--muted);padding:2px 6px;
+                     border-radius:4px;white-space:nowrap;flex-shrink:0">{{ job.type }}</span>
+      </div>
+    </div>
+
+    <!-- Recent Members -->
+    <div class="ec-card p-3 mb-2">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-bold" style="font-size:0.85rem;color:var(--text)">Nouveaux Membres</span>
+          <span class="badge-new-label">NOUVEAU</span>
+        </div>
+        <a routerLink="/members" class="view-all-link">VOIR</a>
+      </div>
+      <div class="members-photo-grid">
+        <div *ngFor="let m of recentMembers"
+             class="member-photo-item ec-avatar" [ngClass]="m.cls" [title]="m.name">
+          {{ m.name.charAt(0) }}
+        </div>
+      </div>
+      <div class="text-center mt-2">
+        <a routerLink="/members" class="view-all-link">VOIR TOUS LES MEMBRES</a>
+      </div>
+    </div>
+
+    <!-- Trending Tags -->
+    <div class="ec-card p-3 mb-2" *ngIf="trendingTags.length > 0">
+      <h6 class="fw-bold mb-2 d-flex align-items-center gap-2" style="font-size:0.85rem;color:#1e293b">
+        <i class="bi bi-fire text-warning"></i> Tendances
+      </h6>
+      <div class="d-flex flex-wrap gap-2">
+        <button *ngFor="let tag of trendingTags"
+                (click)="filterByTag(tag)"
+                [style.background]="activeTag === tag ? '#FFF5F5' : '#f8fafc'"
+                [style.color]="activeTag === tag ? '#ED1C24' : '#475569'"
+                style="padding:4px 10px;border-radius:20px;font-size:0.78rem;font-weight:500;
+                       cursor:pointer;border:1px solid #e2e8f0;transition:all 0.15s">
+          #{{ tag }}
+        </button>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="ec-card p-3">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div style="width:30px;height:30px;background:linear-gradient(135deg,#ED1C24,#C61017);border-radius:8px;
+                    display:flex;align-items:center;justify-content:center;color:white;font-size:0.8rem;flex-shrink:0">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <span class="fw-semibold" style="font-size:0.88rem;color:#1e293b">Esprit Connect</span>
+      </div>
+      <p style="font-size:0.75rem;color:#94a3b8;line-height:1.6;margin:0">
+        La plateforme sociale officielle de la communauté Esprit. Partagez, échangez et grandissez ensemble.
+      </p>
+    </div>
+
+  </div>
+
+</div>

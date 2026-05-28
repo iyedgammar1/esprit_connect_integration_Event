@@ -1,0 +1,29 @@
+:root {
+  --esprit-red: #e30613;
+  --esprit-red-dark: #b5050f;
+  --text: #1a1a1a;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --surface: #ffffff;
+  --page-bg: #f3f4f6;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--page-bg);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}

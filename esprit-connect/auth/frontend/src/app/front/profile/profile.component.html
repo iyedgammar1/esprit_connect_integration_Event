@@ -1,0 +1,39 @@
+<div class="page">
+  <h1>Mon profil</h1>
+  @if (err) {
+    <p class="err">{{ err }}</p>
+  }
+  @if (profile) {
+    <dl>
+      <dt>Email</dt>
+      <dd>{{ profile.email }}</dd>
+      <dt>Nom</dt>
+      <dd>{{ profile.firstName }} {{ profile.lastName }}</dd>
+      <dt>Promo</dt>
+      <dd>{{ profile.promo || '—' }}</dd>
+      <dt>Compétences</dt>
+      <dd>{{ profile.skills || '—' }}</dd>
+      <dt>Bio</dt>
+      <dd>{{ profile.bio || '—' }}</dd>
+      <dt>Visibilité</dt>
+      <dd>{{ profile.visibility }}</dd>
+      <dt>LinkedIn</dt>
+      <dd>
+        @if (profile.linkedinUrl) {
+          <a [href]="profile.linkedinUrl" target="_blank" rel="noopener">Profil</a>
+        } @else {
+          —
+        }
+      </dd>
+      <dt>CV</dt>
+      <dd>
+        @if (profile.cvUrl) {
+          <a [href]="profile.cvUrl" target="_blank" rel="noopener">Lien</a>
+        } @else {
+          —
+        }
+      </dd>
+    </dl>
+    <p><a routerLink="/profile/edit">Modifier le profil</a></p>
+  }
+</div>

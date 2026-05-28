@@ -1,0 +1,75 @@
+<div class="page">
+  <h1>{{ i18n.t('adminUsersTitle') }}</h1>
+  @if (err) {
+    <p class="err">{{ err }}</p>
+  }
+  <div class="toolbar">
+    <label>
+      {{ i18n.t('adminFilterStatus') }}
+      <select [ngModel]="filter" (ngModelChange)="setFilter($event)">
+        <option value="">{{ i18n.t('adminFilterAll') }}</option>
+        <option value="PENDING">PENDING</option>
+        <option value="PENDING_ADMIN_REVIEW">{{ i18n.t('adminFilterPendingAdmin') }}</option>
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="REJECTED">REJECTED</option>
+        <option value="BANNED">BANNED</option>
+      </select>
+    </label>
+    <span class="muted">{{ totalElements }} {{ i18n.t('adminAccounts') }}</span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ i18n.t('adminColId') }}</th>
+        <th>{{ i18n.t('adminColEmail') }}</th>
+        <th>{{ i18n.t('adminColName') }}</th>
+        <th>{{ i18n.t('adminColRole') }}</th>
+        <th>{{ i18n.t('adminColStatus') }}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of users; track u.id) {
+        <tr [class.row-review]="u.status === 'PENDING_ADMIN_REVIEW'">
+          <td>{{ u.id }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.firstName }} {{ u.lastName }}</td>
+          <td>{{ u.role }}</td>
+          <td>
+            <span class="status-badge" [attr.data-status]="u.status">{{ u.status }}</span>
+          </td>
+          <td class="row-actions">
+            @if (u.status === 'PENDING_ADMIN_REVIEW') {
+              <button
+                type="button"
+                class="btn btn--approve btn--sm"
+                [disabled]="actionLoadingId === u.id"
+                (click)="approve(u, $event)"
+              >
+                {{ i18n.t('adminApprove') }}
+              </button>
+              <button
+                type="button"
+                class="btn btn--reject btn--sm"
+                [disabled]="actionLoadingId === u.id"
+                (click)="reject(u, $event)"
+              >
+                {{ i18n.t('adminReject') }}
+              </button>
+            }
+            <a
+              [routerLink]="u.registrationRequest
+                ? ['/admin/registration-requests', u.id]
+                : ['/admin/users', u.id]"
+            >{{ i18n.t('adminDetail') }}</a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <div class="pager">
+    <button type="button" (click)="prev()" [disabled]="page <= 0">{{ i18n.t('adminPrev') }}</button>
+    <span>{{ i18n.t('adminPage') }} {{ page + 1 }} / {{ totalPages || 1 }}</span>
+    <button type="button" (click)="next()" [disabled]="page >= totalPages - 1">{{ i18n.t('adminNext') }}</button>
+  </div>
+</div>

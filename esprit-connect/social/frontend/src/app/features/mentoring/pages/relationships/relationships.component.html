@@ -1,0 +1,50 @@
+﻿<div class="relationship-grid">
+  <section class="card relationship-panel">
+    <div class="panel-title">
+      <h1>Mentoring</h1>
+      <nav class="module-icons" aria-label="Mentoring navigation">
+        <a routerLink="/mentoring/find" class="module-nav-icon" aria-label="Find a Mentor">
+          <span class="ec-icon icon-home"></span>
+        </a>
+        <a routerLink="/mentoring/relationships" class="module-nav-icon" aria-label="Mentoring Relationships">
+          <span class="ec-icon icon-groups active"></span>
+        </a>
+        <a routerLink="/mentoring/settings" class="module-nav-icon" aria-label="Settings">
+          <span class="ec-icon icon-gear"></span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="toolbar">
+      <h2>Mentoring relationships</h2>
+      <div class="switches">
+        <button [class.active]="mode === 'received'" (click)="setMode('received')">received</button>
+        <button [class.active]="mode === 'sent'" (click)="setMode('sent')">sent</button>
+      </div>
+    </div>
+
+    <div class="alert success" *ngIf="message">{{ message }}</div>
+    <div class="alert error" *ngIf="error">{{ error }}</div>
+
+    <div class="empty" *ngIf="!requests.length && !error">
+      <span></span>
+    </div>
+
+    <div class="request-list" *ngIf="requests.length">
+      <article class="request-row" *ngFor="let request of requests">
+        <div class="avatar-placeholder"></div>
+        <div class="request-info">
+          <strong>{{ displayedUser(request).fullName }}</strong>
+          <small>{{ displayedSubtitle(request) }}</small>
+          <p>{{ displayedMessage(request) }}</p>
+        </div>
+        <div class="actions" *ngIf="mode === 'received' && request.status === 'PENDING'">
+          <button class="accept" (click)="updateStatus(request, 'ACCEPTED')">Accept</button>
+          <button class="reject" (click)="updateStatus(request, 'REJECTED')">Reject</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <app-ai-mentor-matching-card></app-ai-mentor-matching-card>
+</div>

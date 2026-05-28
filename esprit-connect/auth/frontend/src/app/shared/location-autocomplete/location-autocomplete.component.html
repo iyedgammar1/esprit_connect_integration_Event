@@ -1,0 +1,34 @@
+<div class="location-wrap">
+  <div class="float-field">
+    <input
+      [id]="inputId()"
+      type="text"
+      [value]="value"
+      (input)="onInput($event)"
+      (blur)="onBlur()"
+      (focus)="onFocus()"
+      [disabled]="disabled"
+      placeholder=" "
+      autocomplete="off"
+      role="combobox"
+      aria-autocomplete="list"
+      [attr.aria-expanded]="showDropdown()"
+    />
+    <label [for]="inputId()">{{ label() }}</label>
+  </div>
+  @if (showDropdown()) {
+    <ul class="location-suggestions" role="listbox">
+      @if (loading()) {
+        <li class="location-suggestions__hint">{{ searchingLabel() }}</li>
+      } @else if (noResults()) {
+        <li class="location-suggestions__hint">{{ noResultsLabel() }}</li>
+      } @else {
+        @for (s of suggestions(); track s.label) {
+          <li role="option" (mousedown)="select(s)">
+            <span class="location-suggestions__main">{{ s.label }}</span>
+          </li>
+        }
+      }
+    </ul>
+  }
+</div>

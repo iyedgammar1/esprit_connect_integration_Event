@@ -1,0 +1,483 @@
+<!-- ============================================================
+     PostCard – Design Moderne
+     ============================================================ -->
+<div class="post-card mb-3">
+
+  <!-- ===== HEADER ===== -->
+  <div class="d-flex justify-content-between align-items-start p-3 pb-2">
+    <div class="d-flex gap-3 align-items-center">
+      <div class="ec-avatar ec-avatar-lg" [ngClass]="getAvatarClass(post.authorName)">
+        {{ post.authorName.charAt(0) | uppercase }}
+      </div>
+      <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="fw-semibold" style="color:#ED1C24;font-size:0.95rem">{{ post.authorName }}</span>
+          <span *ngIf="post.status === 'HIDDEN'"
+                style="font-size:0.65rem;background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:4px;font-weight:700;text-transform:uppercase">
+            Masqué
+          </span>
+          <span *ngIf="post.status === 'DELETED'"
+                style="font-size:0.65rem;background:#fee2e2;color:#991b1b;padding:2px 7px;border-radius:4px;font-weight:700;text-transform:uppercase">
+            Supprimé
+          </span>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-1" style="font-size:0.78rem;color:var(--muted)">
+          <span>{{ post.createdAt | date:'d MMM y, HH:mm' }}</span>
+          <span *ngIf="post.type && post.type !== 'TEXT'"
+                [style.background]="post.type==='IMAGE' ? '#f0fdf4' : post.type==='ARTICLE' ? '#fdf4ff' : '#fff7ed'"
+                [style.color]="post.type==='IMAGE' ? '#16a34a' : post.type==='ARTICLE' ? '#9333ea' : '#ea580c'"
+                style="font-size:0.67rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:2px 7px;border-radius:4px">
+            {{ post.type === 'IMAGE' ? '📷 Image' : post.type === 'ARTICLE' ? '📰 Article' : '💼 Emploi' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu options -->
+    <div class="dropdown" *ngIf="isOwner || isAdmin">
+      <button class="btn btn-sm btn-light border-0 rounded-circle lh-1"
+              style="width:32px;height:32px;padding:0"
+              data-bs-toggle="dropdown">
+        <i class="bi bi-three-dots" style="font-size:1rem"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li *ngIf="isOwner">
+          <button class="dropdown-item" (click)="startEdit()">
+            <i class="bi bi-pencil me-2" style="color:#ED1C24"></i>Modifier
+          </button>
+        </li>
+        <li *ngIf="isOwner"><hr class="dropdown-divider my-1"></li>
+        <li>
+          <button class="dropdown-item text-danger" (click)="deletePost()">
+            <i class="bi bi-trash me-2"></i>Supprimer
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== CONTENU ===== -->
+  <div class="px-3 pt-1 pb-2">
+    <div *ngIf="!editMode">
+      <p style="color:var(--text);line-height:1.65;white-space:pre-line;margin:0 0 4px 0;font-size:0.95rem">
+        {{ expanded || displayContent.length <= TRUNCATE_LEN ? displayContent : (displayContent | slice:0:TRUNCATE_LEN) + '…' }}
+      </p>
+      <div *ngIf="translatedText" style="font-size:0.72rem;color:#64748b;margin:-2px 0 6px 0">
+        <i class="bi bi-translate me-1"></i>Traduit ({{ translatedTarget | uppercase }}) ·
+        <button type="button" (click)="translatedText = null"
+                style="background:none;border:none;color:#ED1C24;font-weight:600;padding:0;cursor:pointer;font-size:0.72rem">
+          voir l'original
+        </button>
+      </div>
+      <button *ngIf="displayContent.length > TRUNCATE_LEN && !expanded"
+              (click)="expanded = true"
+              style="background:none;border:none;color:#ED1C24;font-size:0.82rem;font-weight:600;padding:0 0 8px;cursor:pointer">
+        Lire la suite <i class="bi bi-chevron-down" style="font-size:0.7rem"></i>
+      </button>
+      <button *ngIf="displayContent.length > TRUNCATE_LEN && expanded"
+              (click)="expanded = false"
+              style="background:none;border:none;color:#94a3b8;font-size:0.78rem;padding:0 0 8px;cursor:pointer">
+        Réduire <i class="bi bi-chevron-up" style="font-size:0.7rem"></i>
+      </button>
+
+      <!-- AI Summarize button (long posts only) -->
+      <button *ngIf="isLongPost"
+              (click)="openAiSummary()"
+              class="ai-summary-btn"
+              type="button">
+        <i class="bi bi-stars"></i>
+        <span>Résumer avec IA</span>
+      </button>
+    </div>
+    <div *ngIf="editMode" class="mb-3">
+      <textarea class="form-control" rows="4" [(ngModel)]="editContent"
+                maxlength="3000"
+                style="border-radius:10px;resize:none;font-size:0.9rem">
+      </textarea>
+      <div class="d-flex gap-2 mt-2">
+        <button class="btn btn-primary btn-sm rounded-pill px-3" (click)="saveEdit()">
+          <i class="bi bi-check-lg me-1"></i>Enregistrer
+        </button>
+        <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" (click)="editMode = false">
+          Annuler
+        </button>
+      </div>
+    </div>
+
+    <!-- Image -->
+    <img *ngIf="post.mediaUrl && isImageUrl(post.mediaUrl)" [src]="post.mediaUrl"
+         class="w-100 mb-2"
+         style="border-radius:10px;max-height:480px;object-fit:cover"
+         alt="" />
+    <!-- Vidéo -->
+    <video *ngIf="post.mediaUrl && !isImageUrl(post.mediaUrl)"
+           [src]="post.mediaUrl" controls
+           class="w-100 mb-2"
+           style="border-radius:10px;max-height:480px;background:#000"></video>
+
+    <!-- ===== SONDAGE ===== -->
+    <div *ngIf="post.poll" class="poll-block mb-2 p-3"
+         style="background:var(--bg);border:1px solid var(--card-border);border-radius:12px">
+      <div class="fw-semibold mb-2" style="font-size:0.9rem;color:var(--text)">
+        <i class="bi bi-bar-chart-fill me-1" style="color:#ED1C24"></i>
+        {{ post.poll.question }}
+      </div>
+      <div *ngFor="let opt of post.poll.options" class="mb-2">
+        <button *ngIf="!post.poll.myVoteOptionId; else showResult"
+                (click)="votePoll(opt.id)"
+                class="w-100 text-start btn btn-outline-secondary btn-sm"
+                style="border-radius:20px;padding:6px 14px;font-size:0.875rem">
+          {{ opt.text }}
+        </button>
+        <ng-template #showResult>
+          <div style="position:relative;background:var(--bg-2);border-radius:20px;overflow:hidden;height:32px">
+            <div [style.width]="opt.percent + '%'"
+                 [style.background]="opt.id === post.poll!.myVoteOptionId ? '#ED1C24' : '#94a3b8'"
+                 style="height:100%;border-radius:20px;transition:width 0.4s"></div>
+            <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:0.8rem;font-weight:600;color:var(--text)">
+              {{ opt.text }}
+            </span>
+            <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:0.78rem;color:#64748b">
+              {{ opt.percent }}%
+            </span>
+          </div>
+        </ng-template>
+      </div>
+      <div style="font-size:0.75rem;color:#94a3b8;margin-top:4px">
+        {{ post.poll.totalVotes }} vote{{ post.poll.totalVotes !== 1 ? 's' : '' }}
+      </div>
+    </div>
+
+    <!-- Hashtags -->
+    <div *ngIf="(post.tags?.length ?? 0) > 0" class="d-flex flex-wrap gap-1 mb-1">
+      <span *ngFor="let tag of post.tags" class="ec-tag" (click)="onTagClick(tag)">#{{ tag }}</span>
+    </div>
+  </div>
+
+  <!-- ===== BARRE DE STATS ===== -->
+  <div class="d-flex justify-content-between align-items-center px-3 py-1"
+       style="color:var(--muted);font-size:0.82rem;border-top:1px solid var(--card-border)">
+    <div class="d-flex align-items-center gap-1">
+      <ng-container *ngFor="let entry of getTopReactions()">
+        <span>{{ reactionEmojis[entry[0]] }}</span>
+      </ng-container>
+      <span *ngIf="post.reactionCount > 0" class="ms-1">{{ formatCount(post.reactionCount) }}</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span *ngIf="post.commentCount > 0">
+        {{ formatCount(post.commentCount) }} commentaire{{ post.commentCount > 1 ? 's' : '' }}
+      </span>
+      <a [routerLink]="['/posts', post.id]"
+         style="font-size:0.78rem;color:#ED1C24;text-decoration:none;opacity:0.85"
+         title="Voir le détail">
+        <i class="bi bi-box-arrow-up-right"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- ===== ACTIONS ===== -->
+  <div class="px-2 py-1 d-flex align-items-center" style="border-top:1px solid var(--card-border);gap:2px">
+
+    <!-- Réagir -->
+    <div class="position-relative" *ngIf="authService.isLoggedIn()">
+      <button class="post-action-btn"
+              [class.active-reaction]="post.currentUserReaction"
+              (click)="showReactionPicker = !showReactionPicker">
+        <span *ngIf="post.currentUserReaction" style="font-size:1rem">{{ currentReactionEmoji() }}</span>
+        <i *ngIf="!post.currentUserReaction" class="bi bi-hand-thumbs-up"></i>
+        <span>{{ post.currentUserReaction ? (post.currentUserReaction | lowercase) : 'Réagir' }}</span>
+      </button>
+
+      <!-- Picker d'emoji -->
+      <div *ngIf="showReactionPicker" class="fade-in"
+           style="position:absolute;bottom:calc(100% + 8px);left:0;background:var(--card);border-radius:16px;
+                  padding:8px 6px;display:flex;gap:4px;
+                  box-shadow:0 8px 30px rgba(0,0,0,0.15);border:1px solid var(--border);z-index:200">
+        <button *ngFor="let type of reactionTypes"
+                class="reaction-emoji-btn"
+                (click)="react(type)" [title]="reactionLabels[type]">
+          {{ reactionEmojis[type] }}
+          <span>{{ reactionLabels[type] }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Commenter -->
+    <button class="post-action-btn" (click)="toggleComments()">
+      <i class="bi bi-chat"></i>
+      <span>Commenter</span>
+    </button>
+
+    <!-- Mode lecture (articles) -->
+    <button *ngIf="post.type === 'ARTICLE' || post.type === 'JOB_SHARE'"
+            class="post-action-btn" (click)="showReader = true" title="Mode lecture">
+      <i class="bi bi-book"></i>
+      <span class="d-none d-sm-inline">Lire</span>
+    </button>
+
+    <!-- Partager -->
+    <button class="post-action-btn" (click)="sharePost()" title="Copier le lien">
+      <i class="bi bi-share"></i>
+      <span class="d-none d-sm-inline">Partager</span>
+    </button>
+
+    <!-- Traduire (IA Ollama) -->
+    <div class="dropdown dropup">
+      <button class="post-action-btn" data-bs-toggle="dropdown" [disabled]="translating"
+              [title]="translatedText ? 'Texte traduit' : 'Traduire avec IA'">
+        <i class="bi" [ngClass]="translating ? 'bi-hourglass-split' : 'bi-translate'"></i>
+        <span class="d-none d-sm-inline">{{ translating ? 'Traduction…' : 'Traduire' }}</span>
+      </button>
+      <ul class="dropdown-menu">
+        <li><button class="dropdown-item" (click)="toggleTranslate('en')">🇬🇧 Anglais</button></li>
+        <li><button class="dropdown-item" (click)="toggleTranslate('fr')">🇫🇷 Français</button></li>
+        <li><button class="dropdown-item" (click)="toggleTranslate('ar')">🇸🇦 العربية</button></li>
+      </ul>
+    </div>
+
+    <!-- Enregistrer -->
+    <button *ngIf="authService.isLoggedIn()"
+            class="post-action-btn ms-auto"
+            [class.bookmarked]="isBookmarked"
+            (click)="toggleBookmark()"
+            [title]="isBookmarked ? 'Retirer des favoris' : 'Enregistrer'">
+      <i class="bi" [ngClass]="isBookmarked ? 'bi-bookmark-fill' : 'bi-bookmark'"></i>
+    </button>
+
+    <!-- Épingler (propriétaire uniquement) -->
+    <button *ngIf="isOwner"
+            class="post-action-btn"
+            [class.pinned-active]="post.pinned"
+            (click)="togglePin()"
+            [title]="post.pinned ? 'Désépingler' : 'Épingler sur mon profil'">
+      <i class="bi" [ngClass]="post.pinned ? 'bi-pin-fill' : 'bi-pin'"></i>
+    </button>
+
+    <!-- Signaler -->
+    <button *ngIf="authService.isLoggedIn() && !isOwner"
+            class="post-action-btn" (click)="showReportModal = true" title="Signaler">
+      <i class="bi bi-flag"></i>
+    </button>
+  </div>
+
+  <!-- ===== COMMENTAIRES ===== -->
+  <div *ngIf="showComments" class="px-3 pb-3 fade-in" style="border-top:1px solid var(--card-border);padding-top:14px">
+
+    <!-- Spinner -->
+    <div *ngIf="loadingComments" class="text-center py-2">
+      <div class="spinner-border spinner-border-sm text-primary"></div>
+    </div>
+
+    <!-- Écrire un commentaire -->
+    <div *ngIf="authService.isLoggedIn()" class="d-flex gap-2 align-items-center mb-3">
+      <div class="ec-avatar ec-avatar-sm flex-shrink-0"
+           [ngClass]="getAvatarClass(authService.getCurrentUser()?.fullName || 'U')">
+        {{ authService.getCurrentUser()?.fullName?.charAt(0) | uppercase }}
+      </div>
+      <div class="flex-grow-1 d-flex gap-2">
+        <input type="text" class="form-control form-control-sm"
+               style="border-radius:20px;background:var(--bg-2);border:1px solid var(--card-border);font-size:0.875rem"
+               placeholder="Écrire un commentaire…"
+               [(ngModel)]="newComment"
+               (keyup.enter)="addComment()"
+               maxlength="1000" />
+        <button class="btn btn-primary btn-sm rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                style="width:32px;height:32px;padding:0"
+                [disabled]="!newComment.trim() || submittingComment"
+                (click)="addComment()">
+          <i class="bi bi-send-fill" style="font-size:0.75rem"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Liste des commentaires -->
+    <div *ngFor="let comment of comments" class="mb-2">
+      <div class="d-flex gap-2 align-items-start">
+        <div class="ec-avatar ec-avatar-sm flex-shrink-0" [ngClass]="getAvatarClass(comment.authorName)">
+          {{ comment.authorName.charAt(0) | uppercase }}
+        </div>
+
+        <div class="flex-grow-1">
+          <!-- Vue normale -->
+          <ng-container *ngIf="editingCommentId !== comment.id">
+            <div class="comment-bubble">
+              <div class="fw-semibold" style="font-size:0.82rem;color:var(--text)">{{ comment.authorName }}</div>
+              <div style="font-size:0.9rem;margin-top:1px">{{ comment.content }}</div>
+            </div>
+            <div class="d-flex align-items-center gap-2 mt-1" style="padding-left:10px">
+              <span style="font-size:0.72rem;color:#94a3b8">{{ comment.createdAt | date:'d MMM, HH:mm' }}</span>
+              <span *ngIf="comment.updatedAt && comment.updatedAt !== comment.createdAt"
+                    style="font-size:0.68rem;color:#94a3b8;font-style:italic">(modifié)</span>
+              <!-- Like commentaire -->
+              <button *ngIf="authService.isLoggedIn()"
+                      (click)="toggleCommentLike(comment)"
+                      style="background:none;border:none;padding:0;font-size:0.75rem;cursor:pointer"
+                      [style.color]="comment.likedByMe ? '#ED1C24' : '#94a3b8'">
+                <i class="bi" [ngClass]="comment.likedByMe ? 'bi-heart-fill' : 'bi-heart'"></i>
+                <span *ngIf="comment.likeCount > 0" class="ms-1">{{ comment.likeCount }}</span>
+              </button>
+              <!-- Répondre -->
+              <button *ngIf="authService.isLoggedIn()"
+                      (click)="startReply(comment)"
+                      style="background:none;border:none;padding:0;font-size:0.75rem;color:#64748b;cursor:pointer;font-weight:600">
+                Répondre
+              </button>
+            </div>
+
+            <!-- Formulaire de réponse -->
+            <div *ngIf="replyingToId === comment.id" class="mt-2 ms-3 d-flex gap-2 fade-in">
+              <input type="text" class="form-control form-control-sm"
+                     style="border-radius:20px;background:var(--bg-2);border:1px solid var(--card-border);font-size:0.85rem"
+                     placeholder="Votre réponse…"
+                     [(ngModel)]="replyContent"
+                     (keyup.enter)="submitReply(comment)"
+                     (keyup.escape)="cancelReply()"
+                     maxlength="500" />
+              <button class="btn btn-primary btn-sm rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                      style="width:30px;height:30px;padding:0"
+                      [disabled]="!replyContent.trim() || submittingReply"
+                      (click)="submitReply(comment)">
+                <i class="bi bi-send-fill" style="font-size:0.7rem"></i>
+              </button>
+              <button class="btn btn-light btn-sm rounded-circle flex-shrink-0"
+                      style="width:30px;height:30px;padding:0"
+                      (click)="cancelReply()">
+                <i class="bi bi-x" style="font-size:0.85rem"></i>
+              </button>
+            </div>
+          </ng-container>
+
+          <!-- Vue édition inline -->
+          <div *ngIf="editingCommentId === comment.id" class="fade-in">
+            <textarea class="form-control form-control-sm" rows="2"
+                      [(ngModel)]="editingContent"
+                      style="border-radius:10px;font-size:0.875rem;resize:none"
+                      maxlength="1000"
+                      (keyup.escape)="cancelEditComment()">
+            </textarea>
+            <div class="d-flex gap-1 mt-1 justify-content-end">
+              <button class="btn btn-light btn-sm rounded-pill" style="font-size:0.75rem;padding:3px 10px"
+                      (click)="cancelEditComment()">
+                Annuler
+              </button>
+              <button class="btn btn-primary btn-sm rounded-pill" style="font-size:0.75rem;padding:3px 10px"
+                      [disabled]="!editingContent.trim() || savingComment"
+                      (click)="saveEditComment(comment)">
+                <span *ngIf="savingComment" class="spinner-border spinner-border-sm me-1"
+                      style="width:10px;height:10px;border-width:2px"></span>
+                Enregistrer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boutons action -->
+        <div class="d-flex gap-1 mt-1 flex-shrink-0">
+          <button *ngIf="authService.getCurrentUser()?.userId === comment.authorId && editingCommentId !== comment.id"
+                  class="btn btn-link p-0" title="Modifier"
+                  style="color:#64748b;font-size:0.8rem;text-decoration:none;opacity:0.6"
+                  (click)="startEditComment(comment)">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button *ngIf="authService.getCurrentUser()?.userId === comment.authorId || isAdmin"
+                  class="btn btn-link text-danger p-0" title="Supprimer"
+                  style="font-size:0.8rem;text-decoration:none;opacity:0.6"
+                  (click)="deleteComment(comment)">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Réponses imbriquées -->
+      <div *ngFor="let reply of comment.replies" class="d-flex gap-2 align-items-start mt-1 ms-5">
+        <div class="ec-avatar ec-avatar-sm flex-shrink-0" [ngClass]="getAvatarClass(reply.authorName)">
+          {{ reply.authorName.charAt(0) | uppercase }}
+        </div>
+        <div class="comment-bubble flex-grow-1">
+          <div class="fw-semibold" style="font-size:0.82rem;color:var(--text)">{{ reply.authorName }}</div>
+          <div style="font-size:0.9rem;margin-top:1px">{{ reply.content }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loadingComments && comments.length === 0"
+         class="text-center text-muted small py-2">
+      Aucun commentaire. Soyez le premier !
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODE LECTURE ===== -->
+<div *ngIf="showReader" class="reader-overlay" (click)="showReader = false">
+  <div class="reader-modal" (click)="$event.stopPropagation()">
+    <div class="reader-header">
+      <div class="d-flex align-items-center gap-2">
+        <span class="reader-type-badge">
+          {{ post.type === 'ARTICLE' ? '📰 Article' : '💼 Offre d\'emploi' }}
+        </span>
+        <span style="font-size:0.75rem;color:#94a3b8">{{ post.createdAt | date:'d MMMM yyyy' }}</span>
+      </div>
+      <button class="btn-close" (click)="showReader = false"></button>
+    </div>
+    <div class="reader-author">
+      <div class="ec-avatar ec-avatar-sm" [ngClass]="getAvatarClass(post.authorName)">
+        {{ post.authorName.charAt(0) | uppercase }}
+      </div>
+      <span class="fw-semibold" style="font-size:0.9rem;color:#ED1C24">{{ post.authorName }}</span>
+    </div>
+    <div class="reader-body">
+      <img *ngIf="post.mediaUrl && isImageUrl(post.mediaUrl)" [src]="post.mediaUrl"
+           class="reader-image" alt="" />
+      <p class="reader-content">{{ post.content }}</p>
+      <div *ngIf="(post.tags?.length ?? 0) > 0" class="d-flex flex-wrap gap-1 mt-3">
+        <span *ngFor="let tag of post.tags" class="ec-tag">#{{ tag }}</span>
+      </div>
+    </div>
+    <div class="reader-footer">
+      <span style="font-size:0.82rem;color:#64748b">
+        <i class="bi bi-hand-thumbs-up me-1"></i>{{ post.reactionCount }}
+        <i class="bi bi-chat ms-3 me-1"></i>{{ post.commentCount }}
+      </span>
+      <button class="btn btn-primary btn-sm rounded-pill px-3" (click)="sharePost(); showReader = false">
+        <i class="bi bi-share me-1"></i>Partager
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL SIGNALEMENT ===== -->
+<div *ngIf="showReportModal" class="modal d-block fade-in" tabindex="-1"
+     style="background:rgba(15,23,42,0.6)">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-flag-fill me-2 text-danger"></i>Signaler cette publication
+        </h5>
+        <button class="btn-close" (click)="showReportModal = false"></button>
+      </div>
+      <div class="modal-body pt-2">
+        <label class="form-label fw-semibold small text-muted text-uppercase letter-spacing">
+          Raison du signalement
+        </label>
+        <select class="form-select" [(ngModel)]="reportReason" style="border-radius:10px">
+          <option value="">— Choisir une raison —</option>
+          <option value="SPAM">🚫 Spam</option>
+          <option value="HARASSMENT">😠 Harcèlement</option>
+          <option value="HATE_SPEECH">💬 Discours haineux</option>
+          <option value="MISINFORMATION">❌ Désinformation</option>
+          <option value="INAPPROPRIATE_CONTENT">⚠️ Contenu inapproprié</option>
+          <option value="OTHER">❓ Autre</option>
+        </select>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-light rounded-pill px-4" (click)="showReportModal = false">Annuler</button>
+        <button class="btn btn-danger rounded-pill px-4"
+                [disabled]="!reportReason" (click)="submitReport()">
+          <i class="bi bi-flag me-1"></i>Signaler
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

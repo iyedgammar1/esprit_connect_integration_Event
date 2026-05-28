@@ -1,0 +1,142 @@
+:root {
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --surface: #f8fafc;
+  --accent: #2563eb;
+  --danger: #dc2626;
+  --ok: #15803d;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
+  color: var(--text);
+  background: #fff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Logo Esprit en typographie — proche charte (serrage, i sans point) */
+$esprit-red: #e30613;
+
+.text-brand-logo {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  color: #0a0a0a;
+  text-decoration: none;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+
+.text-brand-logo__head {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.text-brand-logo__line {
+  display: block;
+  font-weight: 800;
+  font-size: clamp(1.55rem, 3.4vw, 2.05rem);
+  letter-spacing: -0.09em;
+  line-height: 0.95;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
+.text-brand-logo__espr {
+  color: #0a0a0a;
+}
+
+.text-brand-logo__tail {
+  color: #8f8f8f;
+  font-weight: 800;
+}
+
+.text-brand-logo__idotless {
+  letter-spacing: inherit;
+}
+
+.text-brand-logo__t {
+  position: relative;
+  display: inline-block;
+}
+
+.text-brand-logo__t::after {
+  content: '';
+  position: absolute;
+  right: -0.1em;
+  top: 0.02em;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.2em 0 0.2em 0.34em;
+  border-color: transparent transparent transparent $esprit-red;
+}
+
+.text-brand-logo__tag1 {
+  margin: 0.12rem 0 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: #0a0a0a;
+  line-height: 1.2;
+  text-align: right;
+  letter-spacing: 0.01em;
+}
+
+.text-brand-logo__rule {
+  display: block;
+  height: 2px;
+  width: 100%;
+  margin: 0.26rem 0 0.2rem;
+  background: $esprit-red;
+}
+
+.text-brand-logo__tag2 {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #0a0a0a;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.text-brand-logo--compact .text-brand-logo__line {
+  font-size: clamp(1rem, 2vw, 1.28rem);
+  letter-spacing: -0.085em;
+}
+
+.text-brand-logo--compact .text-brand-logo__t::after {
+  border-width: 0.15em 0 0.15em 0.26em;
+}
+
+.text-brand-logo--compact .text-brand-logo__tag1 {
+  font-size: 0.48rem;
+  margin-top: 0.06rem;
+}
+
+.text-brand-logo--compact .text-brand-logo__rule {
+  margin-top: 0.18rem;
+  margin-bottom: 0.12rem;
+}
+
+.text-brand-logo--compact .text-brand-logo__tag2 {
+  font-size: 0.4rem;
+  letter-spacing: 0.12em;
+}

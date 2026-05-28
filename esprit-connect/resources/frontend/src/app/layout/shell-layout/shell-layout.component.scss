@@ -1,0 +1,15 @@
+/* Layout calque sur Esprit Social mais sans la 3e colonne droite
+   (le contenu Resources gère lui-même l'AI sidebar) */
+:host { display: block; }
+
+.esprit-feed-layout--no-right {
+  grid-template-columns: 230px 1fr !important;
+}
+
+.esprit-main-col { min-width: 0; }
+
+@media (max-width: 768px) {
+  .esprit-feed-layout--no-right {
+    grid-template-columns: 1fr !important;
+  }
+}

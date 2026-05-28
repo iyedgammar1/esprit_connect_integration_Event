@@ -1,0 +1,187 @@
+﻿<div class="directory-page">
+  <section class="directory-head card">
+    <h1>Directory</h1>
+    <label class="directory-search">
+      <span class="ec-icon icon-search" aria-hidden="true"></span>
+      <input type="search" placeholder="Search" [(ngModel)]="search" />
+      <button type="button" class="search-clear" *ngIf="search" aria-label="Clear search" (click)="clearSearch()">×</button>
+    </label>
+    <nav class="directory-tabs" aria-label="Directory filters">
+      <button type="button" [class.active]="activeTab === 'all'" (click)="setTab('all')">All</button>
+      <button type="button" [class.active]="activeTab === 'location'" (click)="setTab('location')">My Location</button>
+      <button type="button" [class.active]="activeTab === 'mentors'" (click)="setTab('mentors')">Mentors</button>
+    </nav>
+  </section>
+
+  <div class="directory-content">
+    <section class="directory-results card">
+      <p class="registered">{{ registeredUsersLabel }}</p>
+
+      <div class="sort-row">
+        <span>Sort:</span>
+        <button type="button" class="sort-trigger" (click)="isSortOpen = !isSortOpen">
+          {{ sortLabel }}
+          <span class="sort-caret" aria-hidden="true"></span>
+        </button>
+        <div class="sort-menu" *ngIf="isSortOpen">
+          <button
+            type="button"
+            *ngFor="let option of sortOptions"
+            [class.active]="sortMode === option.value"
+            (click)="setSort(option.value)">
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
+
+      <article
+        class="directory-row"
+        *ngFor="let mentor of filteredMentors; let i = index; trackBy: trackByMentor"
+        (click)="openProfile(mentor)">
+        <span class="help-ribbon">Willing to help</span>
+        <div class="directory-avatar" [class.photo-one]="i === 0" [class.photo-two]="i === 1" [class.photo-three]="i === 2">
+          <span class="status-dot" aria-hidden="true"></span>
+        </div>
+        <div class="directory-person">
+          <div class="person-title">
+            <strong>{{ mentor.fullName }}</strong>
+            <span class="dot-separator">·</span>
+            <span class="mini-badge mini-purple" aria-hidden="true"></span>
+            <span class="mini-badge mini-gold" aria-hidden="true"></span>
+          </div>
+          <span class="role-pill">{{ mentor.roleLabel }}</span>
+          <p>{{ mentor.title }}</p>
+          <small>{{ mentor.schoolLine }}</small>
+        </div>
+        <button type="button" class="row-arrow" aria-label="Open profile" (click)="$event.stopPropagation(); openProfile(mentor)">
+          &#8250;
+        </button>
+      </article>
+
+      <p class="empty-state" *ngIf="!filteredMentors.length">No mentors found.</p>
+      <p class="empty-state error" *ngIf="error">{{ error }}</p>
+      <p class="empty-state error" *ngIf="locationError && activeTab === 'location'">{{ locationError }}</p>
+    </section>
+
+    <aside class="filter-card card">
+      <header class="filter-title">
+        <span class="ec-icon icon-filter" aria-hidden="true"></span>
+        <h2>Filter by</h2>
+      </header>
+
+      <label class="line-field">
+        <span>First name</span>
+        <input type="text" [(ngModel)]="firstName" />
+      </label>
+      <label class="line-field">
+        <span>Last name</span>
+        <input type="text" [(ngModel)]="lastName" />
+      </label>
+
+      <section class="filter-section" [class.open]="expandedSections.affiliation">
+        <button type="button" class="filter-section-head" (click)="toggleSection('affiliation')">
+          <span>Affiliation</span>
+          <span class="filter-caret" aria-hidden="true"></span>
+        </button>
+        <div class="option-popover" *ngIf="expandedSections.affiliation">
+          <input type="search" placeholder="Search" [(ngModel)]="affiliationSearch" />
+          <button
+            type="button"
+            class="option-row"
+            *ngFor="let option of filteredAffiliations()"
+            (click)="toggleAffiliation(option.value)">
+            <span class="check-box" [class.checked]="isAffiliationChecked(option.value)"></span>
+            {{ option.label }}
+          </button>
+        </div>
+      </section>
+
+      <section class="filter-group" [class.open]="expandedSections.getInvolved">
+        <button type="button" class="group-head" (click)="toggleSection('getInvolved')">
+          <span class="ec-icon icon-life-ring" aria-hidden="true"></span>
+          <strong>Get Involved</strong>
+          <span class="group-caret" aria-hidden="true"></span>
+        </button>
+        <div class="group-body" *ngIf="expandedSections.getInvolved">
+          <ng-container *ngTemplateOutlet="optionDropdown; context: { label: 'Offering Help', group: 'offeringHelp' }"></ng-container>
+          <ng-container *ngTemplateOutlet="optionDropdown; context: { label: 'Seeking help', group: 'seekingHelp' }"></ng-container>
+        </div>
+      </section>
+
+      <section class="filter-group" [class.open]="expandedSections.mentoring">
+        <button type="button" class="group-head" (click)="toggleSection('mentoring')">
+          <span class="ec-icon icon-mentoring" aria-hidden="true"></span>
+          <strong>Mentoring</strong>
+          <span class="group-caret" aria-hidden="true"></span>
+        </button>
+        <div class="group-body" *ngIf="expandedSections.mentoring">
+          <ng-container *ngTemplateOutlet="optionDropdown; context: { label: 'Offering mentoring', group: 'offeringMentoring' }"></ng-container>
+          <ng-container *ngTemplateOutlet="optionDropdown; context: { label: 'Seeking mentoring', group: 'seekingMentoring' }"></ng-container>
+        </div>
+      </section>
+
+      <section class="filter-group" [class.open]="expandedSections.esprit">
+        <button type="button" class="group-head" (click)="toggleSection('esprit')">
+          <span class="ec-icon icon-building" aria-hidden="true"></span>
+          <strong>Esprit</strong>
+          <span class="group-caret" aria-hidden="true"></span>
+        </button>
+        <div class="group-body" *ngIf="expandedSections.esprit">
+          <label class="line-field compact"><span>Field of study</span><input type="text" [(ngModel)]="fieldOfStudy" /></label>
+          <label class="line-field compact"><span>Degree</span><input type="text" [(ngModel)]="degree" /></label>
+          <label class="line-field compact"><span>Graduation year</span><input type="text" [(ngModel)]="graduationYear" /></label>
+          <label class="line-field compact"><span>Institution/Program</span><input type="text" [(ngModel)]="institution" /></label>
+        </div>
+      </section>
+
+      <section class="filter-group" [class.open]="expandedSections.work">
+        <button type="button" class="group-head" (click)="toggleSection('work')">
+          <span class="ec-icon icon-jobs" aria-hidden="true"></span>
+          <strong>Work Experience</strong>
+          <span class="group-caret" aria-hidden="true"></span>
+        </button>
+        <div class="group-body" *ngIf="expandedSections.work">
+          <label class="line-field compact"><span>Company</span><input type="text" [(ngModel)]="company" /></label>
+          <label class="line-field compact"><span>Industry</span><input type="text" [(ngModel)]="industry" /></label>
+          <label class="line-field compact"><span>Job function</span><input type="text" [(ngModel)]="jobFunction" /></label>
+        </div>
+      </section>
+
+      <section class="filter-group" [class.open]="expandedSections.education">
+        <button type="button" class="group-head" (click)="toggleSection('education')">
+          <span class="ec-icon icon-education" aria-hidden="true"></span>
+          <strong>Other Education</strong>
+          <span class="group-caret" aria-hidden="true"></span>
+        </button>
+        <div class="group-body" *ngIf="expandedSections.education">
+          <label class="line-field compact"><span>Degree</span><input type="text" [(ngModel)]="otherDegree" /></label>
+          <label class="line-field compact"><span>Graduation year</span><input type="text" [(ngModel)]="otherGraduationYear" /></label>
+        </div>
+      </section>
+
+      <button type="button" class="reset-button" (click)="resetFilters()">Reset</button>
+    </aside>
+  </div>
+</div>
+
+<ng-template #optionDropdown let-label="label" let-group="group">
+  <section class="filter-section option-filter" [class.open]="openOptionGroup === group">
+    <button type="button" class="filter-section-head" (click)="toggleOptionGroup(group)">
+      <span>{{ label }}</span>
+      <span class="selected-line" *ngIf="group === 'offeringMentoring'">{{ offeringMentoringSummary }}</span>
+      <span class="selected-line" *ngIf="group === 'seekingMentoring' && openOptionGroup !== group">{{ seekingMentoringSummary }}</span>
+      <span class="filter-caret" aria-hidden="true"></span>
+    </button>
+    <div class="option-popover inline" *ngIf="openOptionGroup === group">
+      <input type="search" placeholder="Search" [(ngModel)]="optionSearch[group]" />
+      <button
+        type="button"
+        class="option-row"
+        *ngFor="let option of filteredOptions(group)"
+        (click)="toggleOption(group, option)">
+        <span class="check-box" [class.checked]="isOptionChecked(group, option)"></span>
+        {{ option }}
+      </button>
+    </div>
+  </section>
+</ng-template>

@@ -1,0 +1,43 @@
+﻿<div class="map-shell" [class.compact]="compact">
+  <div #mapHost class="map-host"></div>
+
+  <div class="map-zoom-controls">
+    <button type="button" class="zoom-btn" aria-label="Zoom avant" (click)="zoomIn()">+</button>
+    <button type="button" class="zoom-btn" aria-label="Zoom arriere" (click)="zoomOut()">−</button>
+  </div>
+
+  <div class="location-info-popup card" *ngIf="showLocationInfo && selectedLocation && !pickerMode">
+    <div class="location-info-head">
+      <span class="ec-icon icon-location" aria-hidden="true"></span>
+      <strong>{{ selectedLocation.locationLabel }}</strong>
+      <button type="button" class="popup-close" aria-label="Fermer" (click)="closeLocationInfo()">×</button>
+    </div>
+    <p class="location-info-address">
+      {{ formatLocationAddress(selectedLocation) }}
+    </p>
+    <button type="button" class="location-info-action" (click)="openLocationFromInfo()">
+      Voir sur Google Maps
+    </button>
+  </div>
+
+  <div class="mentor-list-popup card" *ngIf="showMentorList && selectedCluster && !pickerMode">
+    <div class="mentor-list-head">
+      <span class="ec-icon icon-groups" aria-hidden="true"></span>
+      <strong>{{ selectedCluster.mentorCount }} personne(s) a {{ selectedCluster.locationLabel }}</strong>
+      <button type="button" class="popup-close" aria-label="Fermer" (click)="closeMentorList()">×</button>
+    </div>
+    <button type="button" class="location-link" (click)="openLocationFromList()">
+      Voir sur Google Maps
+    </button>
+    <div class="mentor-list-body">
+      <article class="mentor-list-item" *ngFor="let mentor of selectedCluster.mentors">
+        <div class="mentor-avatar" [style.background-image]="mentor.avatarUrl ? 'url(' + mentor.avatarUrl + ')' : null"></div>
+        <div class="mentor-list-meta">
+          <strong>{{ mentor.fullName }}</strong>
+          <span>{{ mentor.companyName || 'Membre de la communaute' }}</span>
+          <button type="button" class="red-link" (click)="viewProfile(mentor)">VOIR LE PROFIL</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>

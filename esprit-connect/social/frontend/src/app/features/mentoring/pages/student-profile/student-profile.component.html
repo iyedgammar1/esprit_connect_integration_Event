@@ -1,0 +1,410 @@
+﻿<div class="profile-page" *ngIf="profile">
+  <div class="profile-main">
+    <section class="card profile-hero">
+      <div class="profile-hero-top">
+        <div class="avatar-placeholder"></div>
+        <div class="profile-identity">
+          <h1>{{ profile.fullName }}</h1>
+          <p class="role">{{ profile.roleLabel }}</p>
+        </div>
+        <div class="achievements">
+          <span class="achievements-label">Achievements</span>
+          <div class="badge-row">
+            <span class="badge badge-purple" aria-hidden="true"></span>
+            <span class="badge badge-gold" aria-hidden="true"></span>
+          </div>
+          <a class="whats-this" href="#" (click)="showAchievementsInfo($event)">WHAT'S THIS?</a>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <button type="button" class="btn-action btn-action-solid" (click)="openMessageDialog()">
+          <span class="ec-icon icon-message" aria-hidden="true"></span>
+          Message
+        </button>
+        <button type="button" class="btn-action btn-action-outline" (click)="openVideoChat()">
+          <span class="ec-icon icon-video" aria-hidden="true"></span>
+          Video Chat
+        </button>
+        <button type="button" class="btn-action btn-action-outline" (click)="openScheduleDialog()">
+          <span class="ec-icon icon-calendar" aria-hidden="true"></span>
+          Schedule
+        </button>
+      </div>
+    </section>
+
+    <section class="card education-card">
+      <span class="ec-icon icon-building education-icon" aria-hidden="true"></span>
+      <div class="education-body">
+        <h2>Esprit</h2>
+        <p><span class="label">Field of study</span> {{ profile.fieldOfStudy }}</p>
+        <p><span class="label">Institution/Program</span> {{ profile.institutionProgram }}</p>
+      </div>
+    </section>
+  </div>
+
+  <aside class="profile-aside">
+    <section class="card widget-card ai-coach-card">
+      <header class="widget-head">
+        <span class="ec-icon icon-mentoring widget-icon red" aria-hidden="true"></span>
+        <h3>Coach IA etudiant</h3>
+      </header>
+      <label class="coach-need">
+        <span>Votre besoin</span>
+        <textarea
+          rows="4"
+          placeholder="Ex: Je veux demander a ce mentor de m'aider a ameliorer mon CV pour un stage backend."
+          [(ngModel)]="coachNeed"></textarea>
+      </label>
+      <button
+        type="button"
+        class="coach-generate"
+        (click)="requestCoachFromNeed()"
+        [disabled]="isProfileAiLoading || !coachNeed.trim()">
+        {{ isProfileAiLoading ? 'Generation...' : 'Generer le message' }}
+      </button>
+      <div class="coach-result" *ngIf="profileAiCoach">
+        <strong>{{ profileAiCoach.title }}</strong>
+        <p *ngFor="let item of profileAiCoach.actionItems.slice(0, 3)">{{ item }}</p>
+        <p class="coach-message-preview" *ngIf="profileAiCoach.suggestedMessage">{{ profileAiCoach.suggestedMessage }}</p>
+        <button type="button" (click)="useCoachMessageInDialog()">Utiliser en message</button>
+      </div>
+    </section>
+
+    <section class="card widget-card">
+      <header class="widget-head">
+        <span class="ec-icon icon-life-ring widget-icon red" aria-hidden="true"></span>
+        <h3>Willing to help</h3>
+      </header>
+      <ul class="widget-list">
+        <li *ngFor="let item of willingHelpItems">{{ item }}</li>
+      </ul>
+      <button type="button" class="btn-widget btn-widget-red" (click)="requestHelp()">Request help</button>
+    </section>
+
+    <section class="card widget-card">
+      <header class="widget-head">
+        <span class="ec-icon icon-life-ring widget-icon red" aria-hidden="true"></span>
+        <h3>Seeking help</h3>
+      </header>
+      <ul class="widget-list">
+        <li *ngFor="let item of seekingHelpItems">{{ item }}</li>
+      </ul>
+      <button type="button" class="btn-widget btn-widget-red" (click)="offerHelp()">Offer Help</button>
+    </section>
+
+    <section class="card widget-card">
+      <header class="widget-head">
+        <span class="ec-icon icon-mentoring widget-icon muted" aria-hidden="true"></span>
+        <h3>Offering mentoring</h3>
+      </header>
+      <ul class="widget-list">
+        <li *ngFor="let item of offeringMentoringItems">{{ item }}</li>
+      </ul>
+      <button type="button" class="btn-widget btn-widget-dark" (click)="requestMentoring()">Request mentoring</button>
+    </section>
+
+    <section class="card widget-card">
+      <header class="widget-head">
+        <span class="ec-icon icon-mentoring widget-icon muted" aria-hidden="true"></span>
+        <h3>Seeking mentoring</h3>
+      </header>
+      <ul class="widget-list">
+        <li *ngFor="let item of seekingMentoringItems">{{ item }}</li>
+      </ul>
+      <button type="button" class="btn-widget btn-widget-dark" (click)="offerMentoring()">Offer Mentoring</button>
+    </section>
+
+    <section class="card widget-card contact-card">
+      <h3>Contact information</h3>
+      <p>Email: <a class="email-link" [href]="'mailto:' + profile.email">{{ profile.email }}</a></p>
+    </section>
+  </aside>
+</div>
+
+<div
+  class="message-overlay"
+  *ngIf="isMessageDialogOpen"
+  (click)="closeMessageDialog()"
+  role="presentation">
+  <section
+    class="message-dialog"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'Message ' + profile.fullName"
+    (click)="$event.stopPropagation()">
+    <header class="message-dialog-head">
+      <h2>Message {{ profile.fullName }}</h2>
+      <button type="button" class="message-close" aria-label="Close message dialog" (click)="closeMessageDialog()">&times;</button>
+    </header>
+
+    <div class="message-recipient">
+      <span>To</span>
+      <strong>{{ profile.fullName }}</strong>
+    </div>
+
+    <div class="message-toolbar" aria-label="Message formatting tools">
+      <button type="button" aria-label="Bold" (mousedown)="$event.preventDefault()" (click)="formatMessage('bold')"><strong>B</strong></button>
+      <button type="button" aria-label="Italic" (mousedown)="$event.preventDefault()" (click)="formatMessage('italic')"><em>I</em></button>
+      <button type="button" aria-label="Underline" (mousedown)="$event.preventDefault()" (click)="formatMessage('underline')"><span class="underline">U</span></button>
+      <span class="toolbar-separator"></span>
+      <button type="button" aria-label="Undo" (mousedown)="$event.preventDefault()" (click)="formatMessage('undo')">&#8630;</button>
+      <button type="button" aria-label="Redo" (mousedown)="$event.preventDefault()" (click)="formatMessage('redo')">&#8631;</button>
+      <span class="toolbar-separator"></span>
+      <button type="button" aria-label="Align left" (mousedown)="$event.preventDefault()" (click)="formatMessage('justifyLeft')">&#8801;</button>
+      <button type="button" aria-label="Align center" (mousedown)="$event.preventDefault()" (click)="formatMessage('justifyCenter')">&#8803;</button>
+      <button type="button" aria-label="Align right" (mousedown)="$event.preventDefault()" (click)="formatMessage('justifyRight')">&#8801;</button>
+      <button type="button" aria-label="Justify" (mousedown)="$event.preventDefault()" (click)="formatMessage('justifyFull')">&#9776;</button>
+      <span class="toolbar-separator"></span>
+      <button type="button" aria-label="Indent" (mousedown)="$event.preventDefault()" (click)="formatMessage('indent')">&#8250;</button>
+      <button type="button" aria-label="Outdent" (mousedown)="$event.preventDefault()" (click)="formatMessage('outdent')">&#8249;</button>
+      <span class="toolbar-separator"></span>
+      <button type="button" aria-label="Bulleted list" (mousedown)="$event.preventDefault()" (click)="formatMessage('insertUnorderedList')">&#8226;</button>
+      <button type="button" aria-label="Numbered list" (mousedown)="$event.preventDefault()" (click)="formatMessage('insertOrderedList')">1.</button>
+      <span class="toolbar-separator"></span>
+      <button type="button" aria-label="Insert link" (mousedown)="$event.preventDefault()" (click)="formatMessage('link')">
+        <span class="ec-icon icon-link" aria-hidden="true"></span>
+      </button>
+      <button type="button" aria-label="Emoji" (mousedown)="$event.preventDefault()" (click)="formatMessage('emoji')">
+        <span class="ec-icon icon-smile" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div
+      #messageEditor
+      class="message-body"
+      contenteditable="true"
+      role="textbox"
+      aria-label="Message body"
+      data-placeholder="Write a message or attach a file"
+      (input)="syncMessageDraft($event)"></div>
+
+    <div class="ai-moderation-note" *ngIf="messageModeration && messageModeration.severity !== 'NONE'">
+      <strong>Detection sensible</strong>
+      <span>{{ messageModeration.warnings[0] }}</span>
+      <button type="button" *ngIf="messageModeration.suggestedRewrite" (click)="useModerationRewriteInDialog()">Utiliser la reformulation</button>
+    </div>
+
+    <footer class="message-dialog-foot">
+      <button type="button" class="attach-button" aria-label="Attach file" (click)="attachFile()">
+        <span class="ec-icon icon-paperclip" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="ai-message-button" (click)="requestStudentCoach('DIRECT_MESSAGE')" [disabled]="isProfileAiLoading">
+        {{ isProfileAiLoading ? '...' : 'IA' }}
+      </button>
+      <span class="attachment-name" *ngIf="attachedFileName">{{ attachedFileLoading ? 'Chargement...' : attachedFileName }}</span>
+      <input #messageFileInput type="file" class="file-input" (change)="handleAttachment($event)" />
+      <button type="button" class="send-button" [disabled]="!canSendMessage()" (click)="sendMessage()">
+        <span class="send-arrow" aria-hidden="true"></span>
+        SEND
+      </button>
+    </footer>
+  </section>
+</div>
+
+<div class="video-workspace" *ngIf="isVideoWorkspaceOpen">
+  <header class="video-topbar">
+    <div class="video-topbar-inner">
+      <button type="button" class="video-logo-button" aria-label="Close video chat workspace" (click)="closeVideoWorkspace()">
+        <img src="assets/images/esprit-logo.png" alt="Esprit" class="video-logo" />
+      </button>
+      <div class="video-top-actions">
+        <button type="button" aria-label="Open direct messages" (click)="openVideoPrompt()">
+          <span class="ec-icon icon-message" aria-hidden="true"></span>
+        </button>
+        <button type="button" aria-label="Notifications" (click)="showAchievementsInfo($event)">
+          <span class="ec-icon icon-bell" aria-hidden="true"></span>
+        </button>
+        <span class="video-avatar" aria-hidden="true"></span>
+        <button type="button" class="video-caret" aria-label="Close video chat workspace" (click)="closeVideoWorkspace()">&#9662;</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="video-stage">
+    <aside class="video-sidebar-card">
+      <nav>
+        <a class="video-menu-item" (click)="closeVideoWorkspace()">
+          <span class="ec-icon icon-home" aria-hidden="true"></span>
+          <span>Home</span>
+        </a>
+        <a class="video-menu-item">
+          <span class="ec-icon icon-feed" aria-hidden="true"></span>
+          <span>Feed</span>
+        </a>
+        <a class="video-menu-item">
+          <span class="ec-icon icon-directory" aria-hidden="true"></span>
+          <span>Directory</span>
+        </a>
+        <div class="video-menu-section">
+          <div class="video-menu-item active">
+            <span class="ec-icon icon-mentoring" aria-hidden="true"></span>
+            <span>Mentorat</span>
+            <span class="menu-chevron" aria-hidden="true">&#9662;</span>
+          </div>
+          <a class="video-submenu" role="button" (click)="navigateVideoWorkspace('/mentoring/find')">Trouver un mentor</a>
+          <a class="video-submenu" role="button" (click)="navigateVideoWorkspace('/mentoring/relationships')">Relations de mentorat</a>
+          <a class="video-submenu" role="button" (click)="navigateVideoWorkspace('/mentoring/settings')">Parametres</a>
+          <a class="video-submenu" role="button" (click)="navigateVideoWorkspace('/mentoring/mentors')">Annuaire des mentors</a>
+        </div>
+        <a class="video-menu-item">
+          <span class="ec-icon icon-jobs" aria-hidden="true"></span>
+          <span>Jobs</span>
+          <span class="menu-chevron" aria-hidden="true">&#8250;</span>
+        </a>
+        <a class="video-menu-item">
+          <span class="ec-icon icon-photos" aria-hidden="true"></span>
+          <span>Photos</span>
+        </a>
+        <a class="video-menu-item">
+          <span class="ec-icon icon-groups" aria-hidden="true"></span>
+          <span>Groups</span>
+        </a>
+        <a class="video-menu-item">
+          <span class="ec-icon icon-events" aria-hidden="true"></span>
+          <span>Events</span>
+          <span class="menu-chevron" aria-hidden="true">&#8250;</span>
+        </a>
+        <a class="video-menu-item">
+          <span class="ec-icon icon-resources" aria-hidden="true"></span>
+          <span>Resources</span>
+        </a>
+        <div class="video-divider"></div>
+        <a class="video-menu-item">
+          <span class="ec-icon icon-support" aria-hidden="true"></span>
+          <span>Info &amp; Support</span>
+          <span class="menu-chevron" aria-hidden="true">&#8250;</span>
+        </a>
+      </nav>
+    </aside>
+
+    <section class="dm-panel">
+      <header class="dm-panel-head">
+        <h2>Direct Messages</h2>
+        <div class="dm-head-actions">
+          <button type="button" aria-label="New message" (click)="dmComposer = ''">
+            <span class="ec-icon icon-message" aria-hidden="true"></span>
+          </button>
+          <button type="button" aria-label="More options" (click)="showAchievementsInfo($event)">&#8942;</button>
+        </div>
+      </header>
+      <label class="dm-search">
+        <span class="ec-icon icon-search" aria-hidden="true"></span>
+        <input type="search" placeholder="Search messages" [(ngModel)]="dmSearch" />
+      </label>
+      <button
+        type="button"
+        class="dm-contact"
+        *ngFor="let contact of filteredDirectContacts"
+        [class.active]="selectedDirectContact?.id === contact.id"
+        (click)="selectDirectContact(contact)">
+        <span
+          class="small-avatar"
+          [class.online]="isContactOnline(contact)"
+          [class.offline]="!isContactOnline(contact)"
+          aria-hidden="true"></span>
+        <strong>{{ contact.fullName }}</strong>
+        <small *ngIf="contact.lastAt">{{ contact.lastAt | date:'MMM d' }}</small>
+      </button>
+      <p class="dm-empty" *ngIf="!filteredDirectContacts.length">No messages found.</p>
+    </section>
+
+    <section class="chat-panel">
+      <header class="chat-head">
+        <div class="chat-person">
+          <span
+            class="small-avatar"
+            [class.online]="isContactOnline(selectedDirectContact || profile)"
+            [class.offline]="!isContactOnline(selectedDirectContact || profile)"
+            aria-hidden="true"></span>
+          <strong>{{ videoContactName }}</strong>
+        </div>
+        <div class="chat-head-actions">
+          <button type="button" class="chat-icon-button" aria-label="Schedule invitation" (click)="openScheduleForActiveContact()">
+            <span class="ec-icon icon-calendar" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="chat-icon-button chat-video-button" aria-label="Start video chat" (click)="openVideoPrompt()">
+            <span class="ec-icon icon-video" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-body">
+        <div class="call-history-card" *ngIf="hasCallHistory">
+          <small class="history-date">{{ callHistoryDate }}</small>
+          <div class="history-content">
+            <span>{{ callHistoryTime }}</span>
+            <strong>Call has ended</strong>
+            <button type="button" (click)="callAgain()">CALL AGAIN <span class="ec-icon icon-video" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <p class="dm-empty" *ngIf="!directMessages.length">No messages yet.</p>
+        <article
+          class="chat-message"
+          *ngFor="let message of directMessages"
+          [class.mine]="message.author === 'me'"
+          [class.system]="message.author === 'system'">
+          <p *ngIf="message.text">{{ message.text }}</p>
+          <div class="message-attachment" *ngIf="message.attachment">
+            <small>Attachment: {{ message.attachment }}</small>
+            <button type="button" *ngIf="message.attachmentDataBase64 || message.attachmentDownloadUrl" (click)="openAttachment(message)">Open</button>
+            <a *ngIf="message.attachmentDataBase64" [href]="attachmentUrl(message)" [download]="message.attachment">Download</a>
+            <button type="button" *ngIf="message.attachmentDownloadUrl && !message.attachmentDataBase64" (click)="openAttachment(message)">Download</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="ai-moderation-note chat-warning" *ngIf="directMessageModeration && directMessageModeration.severity !== 'NONE'">
+        <strong>Detection sensible</strong>
+        <span>{{ directMessageModeration.warnings[0] }}</span>
+        <button type="button" *ngIf="directMessageModeration.suggestedRewrite" (click)="dmComposer = directMessageModeration.suggestedRewrite">Utiliser la reformulation</button>
+      </div>
+
+      <footer class="chat-composer">
+        <button type="button" aria-label="Attach file" (click)="attachDirectMessageFile()">
+          <span class="ec-icon icon-paperclip" aria-hidden="true"></span>
+        </button>
+        <input #dmFileInput type="file" class="file-input" (change)="handleDirectMessageAttachment($event)" />
+        <button type="button" class="ai-message-button" (click)="requestStudentCoach('DIRECT_MESSAGE')" [disabled]="isProfileAiLoading">
+          {{ isProfileAiLoading ? '...' : 'IA' }}
+        </button>
+        <input
+          type="text"
+          aria-label="Direct message"
+          [(ngModel)]="dmComposer"
+          (keydown.enter)="sendDirectMessage()" />
+        <span class="dm-attachment" *ngIf="dmAttachmentName">{{ dmAttachmentLoading ? 'Chargement...' : dmAttachmentName }}</span>
+        <button type="button" class="dm-send" aria-label="Send message" [disabled]="!canSendDirectMessage()" (click)="sendDirectMessage()">
+          <span aria-hidden="true" *ngIf="!isDirectMessageModerating">&#9658;</span>
+          <span aria-hidden="true" *ngIf="isDirectMessageModerating">...</span>
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="video-modal-layer" *ngIf="isVideoPromptOpen && !isOverlayCallVisible" role="presentation">
+    <section class="video-dialog" *ngIf="videoMeetingStep === 'confirm'" role="dialog" aria-modal="true" aria-label="Video Chat">
+      <button type="button" class="video-dialog-close" aria-label="Close video chat dialog" (click)="closeVideoPrompt()">&times;</button>
+      <h2>Video Chat</h2>
+
+      <div class="video-illustration" aria-hidden="true">
+        <div class="camera-card">
+          <span class="play-circle"></span>
+          <span class="camera-lens"></span>
+        </div>
+        <div class="person person-left"></div>
+        <div class="person person-right"></div>
+      </div>
+
+      <p class="video-question">Would you like to start a video chat with {{ videoContactName }}?</p>
+      <p class="video-hint">A notification to join the chat will be sent</p>
+
+      <button type="button" class="start-video-button" (click)="startVideoChat()">START A VIDEO CHAT</button>
+      <button type="button" class="cancel-video-button" (click)="closeVideoPrompt()">CANCEL</button>
+    </section>
+  </div>
+</div>
+
+<div class="action-notice" *ngIf="actionNotice">
+  <span>{{ actionNotice }}</span>
+  <button type="button" aria-label="Dismiss notification" (click)="dismissNotice()">&times;</button>
+</div>

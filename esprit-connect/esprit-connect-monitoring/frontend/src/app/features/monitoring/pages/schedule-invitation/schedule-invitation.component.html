@@ -1,0 +1,129 @@
+<section class="invitation-card">
+  <header class="invitation-head">
+    <button type="button" class="back-button" aria-label="Revenir au profil" (click)="back()">&#8592;</button>
+    <span class="head-avatar" aria-hidden="true"></span>
+    <h1>Send an invitation to {{ recipient.fullName || '...' }}</h1>
+    <button
+      type="button"
+      class="send-invitation"
+      [disabled]="!canSend()"
+      (click)="send()">
+      <span class="send-mark" aria-hidden="true">G</span>
+      SEND INVITATION
+    </button>
+  </header>
+
+  <div class="invitation-body">
+    <div class="datetime-row">
+      <label class="field-label">From</label>
+      <div class="date-pill">
+        <input type="date" [(ngModel)]="fromDate" name="fromDate" />
+        <span class="ec-icon icon-calendar" aria-hidden="true"></span>
+      </div>
+      <div class="time-pill">
+        <input type="time" [(ngModel)]="fromTime" name="fromTime" step="900" />
+      </div>
+      <label class="field-label timezone-label">Time Zones*</label>
+      <div class="timezone-pill">
+        <select [(ngModel)]="timezone" name="timezone">
+          <option *ngFor="let option of timezoneOptions" [value]="option">{{ option }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="datetime-row">
+      <label class="field-label">To</label>
+      <div class="date-pill">
+        <input type="date" [(ngModel)]="toDate" name="toDate" />
+        <span class="ec-icon icon-calendar" aria-hidden="true"></span>
+      </div>
+      <div class="time-pill">
+        <input type="time" [(ngModel)]="toTime" name="toTime" step="900" />
+      </div>
+      <button type="button" class="google-calendar-link" (click)="openGoogleCalendar()">
+        <span class="google-dot" aria-hidden="true">G</span>
+        See availability on Google Calendar
+      </button>
+    </div>
+
+    <h2 class="section-title">Where would you like to meet?</h2>
+    <div class="meeting-options">
+      <label class="meeting-option" [class.active]="meetingType === 'ESPRIT_VIDEO_CHAT'">
+        <input type="radio" name="meetingType" value="ESPRIT_VIDEO_CHAT" [(ngModel)]="meetingType" />
+        <span class="radio-dot"></span>
+        <span class="ec-icon icon-video" aria-hidden="true"></span>
+        <span>Esprit Connect Video Chat</span>
+        <button type="button" class="help-button" aria-label="Aide" (click)="toggleVideoChatHelp()">?</button>
+      </label>
+      <label class="meeting-option" [class.active]="meetingType === 'GOOGLE_HANGOUT'">
+        <input type="radio" name="meetingType" value="GOOGLE_HANGOUT" [(ngModel)]="meetingType" />
+        <span class="radio-dot"></span>
+        <span class="meeting-glyph google-g" aria-hidden="true">G</span>
+        <span>Google Hangout</span>
+      </label>
+      <label class="meeting-option" [class.active]="meetingType === 'PHONE'">
+        <input type="radio" name="meetingType" value="PHONE" [(ngModel)]="meetingType" />
+        <span class="radio-dot"></span>
+        <span class="ec-icon icon-phone" aria-hidden="true"></span>
+        <span>Phone</span>
+      </label>
+      <label class="meeting-option" [class.active]="meetingType === 'IN_PERSON'">
+        <input type="radio" name="meetingType" value="IN_PERSON" [(ngModel)]="meetingType" />
+        <span class="radio-dot"></span>
+        <span class="meeting-glyph cup" aria-hidden="true">&#9749;</span>
+        <span>In person</span>
+      </label>
+    </div>
+
+    <div class="help-popover" *ngIf="showVideoChatHelp" role="note">
+      Esprit Connect Video Chat utilise notre application integree pour la visioconference.
+    </div>
+
+    <h2 class="section-title">What is this meeting about?</h2>
+    <div class="topic-pill">
+      <input type="text" name="topic" [(ngModel)]="topic" placeholder="* Add a topic*" maxlength="250" />
+    </div>
+
+    <div class="rich-editor">
+      <div class="editor-toolbar" aria-label="Formatage">
+        <button type="button" aria-label="Bold" (mousedown)="$event.preventDefault()" (click)="format('bold')"><strong>B</strong></button>
+        <button type="button" aria-label="Italic" (mousedown)="$event.preventDefault()" (click)="format('italic')"><em>I</em></button>
+        <button type="button" aria-label="Underline" (mousedown)="$event.preventDefault()" (click)="format('underline')"><span class="under">U</span></button>
+        <span class="toolbar-sep"></span>
+        <button type="button" aria-label="Annuler" (mousedown)="$event.preventDefault()" (click)="format('undo')">&#8630;</button>
+        <button type="button" aria-label="Restaurer" (mousedown)="$event.preventDefault()" (click)="format('redo')">&#8631;</button>
+        <span class="toolbar-sep"></span>
+        <button type="button" aria-label="Aligner a gauche" (mousedown)="$event.preventDefault()" (click)="format('justifyLeft')">&#8801;</button>
+        <button type="button" aria-label="Centrer" (mousedown)="$event.preventDefault()" (click)="format('justifyCenter')">&#8803;</button>
+        <button type="button" aria-label="Aligner a droite" (mousedown)="$event.preventDefault()" (click)="format('justifyRight')">&#8801;</button>
+        <button type="button" aria-label="Justifier" (mousedown)="$event.preventDefault()" (click)="format('justifyFull')">&#9776;</button>
+        <span class="toolbar-sep"></span>
+        <button type="button" aria-label="Indenter" (mousedown)="$event.preventDefault()" (click)="format('indent')">&#8250;</button>
+        <button type="button" aria-label="Reduire indentation" (mousedown)="$event.preventDefault()" (click)="format('outdent')">&#8249;</button>
+        <span class="toolbar-sep"></span>
+        <button type="button" aria-label="Liste a puces" (mousedown)="$event.preventDefault()" (click)="format('insertUnorderedList')">&#8226;</button>
+        <button type="button" aria-label="Liste numerotee" (mousedown)="$event.preventDefault()" (click)="format('insertOrderedList')">1.</button>
+        <span class="toolbar-sep"></span>
+        <button type="button" aria-label="Inserer un lien" (mousedown)="$event.preventDefault()" (click)="format('link')">
+          <span class="ec-icon icon-link" aria-hidden="true"></span>
+        </button>
+        <button type="button" aria-label="Emoji" (mousedown)="$event.preventDefault()" (click)="format('emoji')">
+          <span class="ec-icon icon-smile" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div
+        #bodyEditor
+        class="editor-area"
+        contenteditable="true"
+        role="textbox"
+        aria-label="Description de la reunion"
+        (input)="syncBody($event)"></div>
+      <div class="editor-counter">{{ bodyLength }} / {{ maxBodyLength }}</div>
+    </div>
+  </div>
+</section>
+
+<div class="action-notice" *ngIf="notice">
+  <span>{{ notice }}</span>
+  <button type="button" aria-label="Fermer" (click)="dismissNotice()">&times;</button>
+</div>

@@ -1,0 +1,18 @@
+.page {
+  max-width: 40rem;
+}
+dl {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.5rem 1rem;
+}
+dt {
+  font-weight: 600;
+  color: var(--muted);
+}
+.err {
+  color: var(--danger);
+}
+a {
+  color: var(--accent);
+}

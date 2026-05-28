@@ -1,0 +1,307 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <img src="assets/images/esprit-logo.png" alt="Esprit" class="logo" />
+    <div class="top-icons" aria-label="Actions utilisateur">
+      <button type="button" class="top-icon-button" aria-label="Open direct messages" (click)="openMessages()">
+        <span class="ec-icon top-icon icon-message" aria-hidden="true"></span>
+      </button>
+      <div class="notification-wrap">
+        <button type="button" class="top-icon-button" aria-label="Open notifications" (click)="toggleNotifications()">
+          <span class="ec-icon top-icon icon-bell" aria-hidden="true"></span>
+          <span class="badge" *ngIf="unreadNotificationsCount">{{ unreadNotificationsCount }}</span>
+        </button>
+        <div class="notification-menu card" *ngIf="isNotificationsOpen">
+          <div class="notification-menu-head">
+            <h3>Notifications</h3>
+            <button type="button" (click)="toggleNotificationSound()">
+              Son {{ notificationSoundEnabled ? 'ON' : 'OFF' }}
+            </button>
+            <button type="button" *ngIf="unreadNotificationsCount" (click)="markAllNotificationsRead()">Mark all read</button>
+          </div>
+          <p class="empty-note" *ngIf="!notifications.length">No notifications.</p>
+          <article
+            class="notification-item"
+            *ngFor="let notification of notifications"
+            [class.unread]="notification.status === 'UNREAD'">
+            <span
+              class="notification-avatar"
+              [ngClass]="presenceClass(notificationActor(notification))"></span>
+            <div class="notification-body">
+              <div class="notification-meta">
+                <strong>{{ notificationActor(notification).displayName || notification.senderName }}</strong>
+                <small>{{ notificationDate(notification) }}</small>
+              </div>
+              <span class="notification-type">{{ notificationTypeLabel(notification) }}</span>
+              <p>{{ notificationDisplayMessage(notification) }}</p>
+              <small>{{ notificationReceivedLabel(notification) }}</small>
+              <small *ngIf="notification.type === 'SCHEDULING_INVITATION' && notification.metadata">
+                {{ notification.metadata['meetingDate'] }} {{ notification.metadata['startTime'] }} - {{ notification.metadata['endTime'] }}
+              </small>
+              <small *ngIf="notification.type === 'FOLLOW_REQUEST'">
+                Status: {{ notification.followRequestStatus || 'PENDING' }}
+              </small>
+              <div
+                class="notification-actions"
+                *ngIf="notification.type === 'FOLLOW_REQUEST' && (notification.followRequestStatus || 'PENDING') === 'PENDING'">
+                <button type="button" class="accept-call" (click)="acceptFollowNotification(notification)">Accepter</button>
+                <button type="button" class="decline-call" (click)="declineFollowNotification(notification)">Refuser</button>
+              </div>
+              <div class="notification-actions" *ngIf="notification.type === 'VIDEO_CALL_INCOMING' && notification.status === 'UNREAD'">
+                <button type="button" class="accept-call" (click)="acceptNotificationCall(notification)">Accepter</button>
+                <button type="button" class="decline-call" (click)="declineNotificationCall(notification)">Refuser</button>
+              </div>
+              <button
+                type="button"
+                class="mark-read"
+                *ngIf="notification.status === 'UNREAD' && notification.type !== 'VIDEO_CALL_INCOMING'"
+                (click)="markNotificationRead(notification)">
+                Mark as read
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="user-session">
+        <span class="session-name" *ngIf="currentUser">{{ currentUser.fullName }}</span>
+        <button type="button" class="switch-user-btn" (click)="switchTestUser()">Changer de profil</button>
+      </div>
+      <span class="avatar-dot" aria-hidden="true"></span>
+      <span class="chevron" aria-hidden="true">&#9662;</span>
+    </div>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar card">
+    <nav>
+      <a routerLink="/monitoring/find" routerLinkActive="active" class="menu-item">
+        <span class="ec-icon menu-icon icon-home" aria-hidden="true"></span>
+        <span class="menu-label">Home</span>
+      </a>
+      <a class="menu-item">
+        <span class="ec-icon menu-icon icon-feed" aria-hidden="true"></span>
+        <span class="menu-label">Feed</span>
+      </a>
+      <a routerLink="/monitoring/mentors" class="menu-item" [class.active]="isDirectoryActive">
+        <span class="ec-icon menu-icon icon-directory" aria-hidden="true"></span>
+        <span class="menu-label">Directory</span>
+      </a>
+      <div class="menu-section" [class.active-section]="isMentoringActive">
+        <div class="section-title">
+          <span class="ec-icon menu-icon icon-mentoring" aria-hidden="true"></span>
+          <span class="menu-label">Mentoring</span>
+          <span class="arrow" aria-hidden="true">&#9662;</span>
+        </div>
+        <a routerLink="/monitoring/find" routerLinkActive="sub-active" class="submenu">Find a Mentor</a>
+        <a routerLink="/monitoring/relationships" routerLinkActive="sub-active" class="submenu relationship-link">Mentoring Relationships</a>
+        <a routerLink="/monitoring/settings" routerLinkActive="sub-active" class="submenu">Settings</a>
+      </div>
+      <a class="menu-item">
+        <span class="ec-icon menu-icon icon-jobs" aria-hidden="true"></span>
+        <span class="menu-label">Jobs</span>
+        <span class="arrow" aria-hidden="true">&#8250;</span>
+      </a>
+      <a class="menu-item">
+        <span class="ec-icon menu-icon icon-photos" aria-hidden="true"></span>
+        <span class="menu-label">Photos</span>
+      </a>
+      <a class="menu-item">
+        <span class="ec-icon menu-icon icon-groups" aria-hidden="true"></span>
+        <span class="menu-label">Groups</span>
+      </a>
+      <a class="menu-item">
+        <span class="ec-icon menu-icon icon-events" aria-hidden="true"></span>
+        <span class="menu-label">Events</span>
+        <span class="arrow" aria-hidden="true">&#8250;</span>
+      </a>
+      <a class="menu-item">
+        <span class="ec-icon menu-icon icon-resources" aria-hidden="true"></span>
+        <span class="menu-label">Resources</span>
+      </a>
+      <div class="divider"></div>
+      <a class="menu-item">
+        <span class="ec-icon menu-icon icon-support" aria-hidden="true"></span>
+        <span class="menu-label">Info &amp; Support</span>
+        <span class="arrow" aria-hidden="true">&#8250;</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<div class="chat-bubble" aria-hidden="true">
+  <span class="chat-circle one"></span>
+  <span class="chat-circle two"></span>
+  <span class="chat-check">&#10003;</span>
+</div>
+
+<div
+  class="direct-messages-shell"
+  *ngIf="isMessagesOpen"
+  [class.chat-focused]="selectedContact && !newMessageMode"
+  [class.new-message-focused]="newMessageMode"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Direct Messages">
+  <aside class="dm-sidebar">
+    <header class="dm-sidebar-head">
+      <h2>Direct Messages</h2>
+      <div class="dm-head-actions">
+        <button type="button" aria-label="New message" (click)="openNewMessage()">
+          <span class="ec-icon icon-message" aria-hidden="true"></span>
+        </button>
+        <button type="button" aria-label="Message options" (click)="toggleMessageMenu()">
+          <span class="dots" aria-hidden="true"></span>
+        </button>
+        <div class="dm-options card" *ngIf="isMenuOpen">
+          <button type="button" (click)="setMessageFilter('all')">All messages</button>
+          <button type="button" (click)="setMessageFilter('unread')">Unread messages</button>
+        </div>
+      </div>
+    </header>
+
+    <label class="dm-search">
+      <span class="ec-icon icon-search" aria-hidden="true"></span>
+      <input type="search" placeholder="Rechercher une conversation" [(ngModel)]="messageSearch" />
+    </label>
+
+    <div class="dm-contact-list">
+      <button
+        type="button"
+        class="dm-contact"
+        *ngFor="let contact of filteredContacts; trackBy: trackContact"
+        [class.active]="selectedContact?.id === contact.id"
+        (click)="selectContact(contact)">
+        <span class="dm-avatar" [ngClass]="presenceClass(contact)"></span>
+        <span class="dm-contact-main">
+          <span class="dm-contact-title">
+            <strong>{{ contact.fullName }}</strong>
+            <small>{{ contact.lastMessage?.body || 'Aucun message' }}</small>
+          </span>
+          <span class="dm-contact-meta">
+            <small *ngIf="contact.lastAt">{{ formatFullDate(contact.lastAt) }}</small>
+            <small>{{ presenceText(contact) }}</small>
+          </span>
+        </span>
+        <span class="unread-badge" *ngIf="contact.unreadCount">{{ contact.unreadCount }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <section class="dm-chat">
+    <header class="dm-new-head" *ngIf="newMessageMode">
+      <strong>New message</strong>
+      <span class="separator"></span>
+      <span class="ec-icon icon-search" aria-hidden="true"></span>
+      <input type="search" placeholder="Type a name" [(ngModel)]="newRecipientSearch" />
+      <button type="button" class="dm-new-close" aria-label="Close direct messages" (click)="closeMessages()">&times;</button>
+    </header>
+
+    <div class="new-recipient-list" *ngIf="newMessageMode">
+      <button type="button" *ngFor="let user of filteredUsers; trackBy: trackUser" (click)="startNewConversation(user)">
+        <span class="dm-avatar" [ngClass]="presenceClass(user)"></span>
+        <span>
+          <strong>{{ user.fullName }}</strong>
+          <small>{{ user.email }} · {{ presenceText(user) }}</small>
+        </span>
+      </button>
+    </div>
+
+    <ng-container *ngIf="!newMessageMode && selectedContact">
+      <header class="dm-chat-head">
+        <button type="button" class="dm-back" aria-label="Retour aux conversations" (click)="backToConversationList()">&#8249;</button>
+        <div class="dm-person">
+          <span class="dm-avatar" [ngClass]="presenceClass(selectedContact)"></span>
+          <span>
+            <strong>{{ selectedContact.fullName }}</strong>
+            <small>{{ presenceText(selectedContact) }}</small>
+          </span>
+        </div>
+        <div class="dm-chat-actions">
+          <button type="button" aria-label="Start video call" (click)="startCall()">
+            <span class="ec-icon icon-video" aria-hidden="true"></span>
+          </button>
+          <button type="button" aria-label="Close direct messages" (click)="closeMessages()">&times;</button>
+        </div>
+      </header>
+
+      <div class="dm-timeline" #dmTimeline>
+        <button type="button" class="load-older" *ngIf="canLoadOlderMessages" (click)="loadOlderMessages()">Charger les anciens messages</button>
+        <p class="dm-empty-timeline" *ngIf="!timeline.length">No messages yet.</p>
+        <ng-container *ngFor="let item of timeline; trackBy: trackTimeline">
+          <div class="timeline-day" *ngIf="item.type === 'day'">{{ item.dayLabel }}</div>
+          <article class="timeline-call" *ngIf="item.type === 'call' && item.call as call">
+            <strong>{{ callTitle(call) }}</strong>
+            <span>{{ callMeta(call) }}</span>
+            <button type="button" (click)="startCall()">Rappeler <span class="ec-icon icon-video" aria-hidden="true"></span></button>
+          </article>
+          <article class="timeline-call is-message" *ngIf="item.type === 'message' && item.message as message">
+            <div class="message-bubble" [class.mine]="message.sender.id === currentUserId">
+              <ng-container *ngIf="editingMessageId === message.id; else messageView">
+                <input class="message-edit-input" type="text" [(ngModel)]="editingBody" (keydown.enter)="saveMessageEdit(message)" />
+                <div class="message-edit-actions">
+                  <button type="button" (click)="saveMessageEdit(message)">Enregistrer</button>
+                  <button type="button" (click)="cancelMessageEdit()">Annuler</button>
+                </div>
+              </ng-container>
+              <ng-template #messageView>
+                <p>{{ message.body }}</p>
+                <small class="message-date">{{ formatFullDate(message.createdAt || message.updatedAt) }}</small>
+                <div class="attachment-actions" *ngIf="message.attachmentName">
+                  <span class="file-icon" [ngClass]="attachmentKind(message)">{{ attachmentKind(message) }}</span>
+                  <span>{{ message.attachmentName }}</span>
+                  <img *ngIf="isImageAttachment(message)" [src]="attachmentUrl(message)" [alt]="message.attachmentName" />
+                  <button type="button" *ngIf="hasAttachmentPayload(message)" (click)="openAttachment(message)">Apercu</button>
+                  <a *ngIf="message.attachmentDataBase64" [href]="attachmentUrl(message)" [download]="message.attachmentName">Telecharger</a>
+                  <button type="button" *ngIf="message.attachmentDownloadUrl && !message.attachmentDataBase64" (click)="openAttachment(message)">Telecharger</button>
+                </div>
+                <div class="message-actions" *ngIf="canModifyMessage(message)">
+                  <button type="button" (click)="startMessageEdit(message)">Modifier</button>
+                  <button type="button" (click)="deleteMessage(message)">Supprimer</button>
+                </div>
+              </ng-template>
+            </div>
+          </article>
+        </ng-container>
+        <p class="typing-indicator" *ngIf="isSelectedContactTyping">{{ selectedContact.fullName }} est en train d'ecrire...</p>
+      </div>
+
+      <section class="ai-assistant-panel" *ngIf="aiCoach || aiModeration">
+        <ng-container *ngIf="aiModeration && aiModeration.severity !== 'NONE'">
+          <strong>Detection sensible</strong>
+          <p>{{ aiModeration.warnings[0] }}</p>
+          <button type="button" *ngIf="aiModeration.suggestedRewrite" (click)="composer = aiModeration.suggestedRewrite">Utiliser la reformulation</button>
+        </ng-container>
+        <ng-container *ngIf="aiCoach">
+          <strong>{{ aiCoach.title }}</strong>
+          <p *ngFor="let item of aiCoach.actionItems.slice(0, 2)">{{ item }}</p>
+          <button type="button" (click)="applyAiSuggestionToComposer()">Utiliser la suggestion</button>
+        </ng-container>
+      </section>
+
+      <footer class="dm-composer">
+        <label aria-label="Attach file">
+          <span class="ec-icon icon-paperclip" aria-hidden="true"></span>
+          <input type="file" (change)="handleAttachment($event)" />
+        </label>
+        <button type="button" class="ai-tool-button" [disabled]="isAiCoachLoading" (click)="requestAiCoach()">
+          {{ isAiCoachLoading ? '...' : 'IA' }}
+        </button>
+        <input type="text" [(ngModel)]="composer" (ngModelChange)="composerChanged()" (keydown.enter)="sendMessage()" />
+        <span class="selected-file" *ngIf="attachmentName">{{ attachmentLoading ? 'Chargement...' : attachmentName }}</span>
+        <button type="button" class="dm-send" [disabled]="!canSendMessage()" (click)="sendMessage()">
+          <ng-container *ngIf="!isModeratingMessage">&#9658;</ng-container>
+          <ng-container *ngIf="isModeratingMessage">...</ng-container>
+        </button>
+      </footer>
+    </ng-container>
+
+    <p class="dm-placeholder" *ngIf="!newMessageMode && !selectedContact">Select a conversation.</p>
+    <p class="dm-notice" *ngIf="notice">{{ notice }}</p>
+  </section>
+</div>
+
+<app-video-call-overlay></app-video-call-overlay>

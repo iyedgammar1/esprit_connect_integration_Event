@@ -1,0 +1,26 @@
+<div class="page">
+  <h1>Édition du profil</h1>
+  @if (err) {
+    <p class="err">{{ err }}</p>
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label> Prénom <input formControlName="firstName" /> </label>
+    <label> Nom <input formControlName="lastName" /> </label>
+    <label> Promo (4 chiffres ou vide) <input formControlName="promo" maxlength="4" /> </label>
+    <label> Compétences <textarea formControlName="skills" rows="3"></textarea> </label>
+    <label> Bio <textarea formControlName="bio" rows="4"></textarea> </label>
+    <label> URL avatar <input formControlName="avatarUrl" /> </label>
+    <label>
+      Visibilité
+      <select formControlName="visibility">
+        @for (v of visibilities; track v.value) {
+          <option [value]="v.value">{{ v.label }}</option>
+        }
+      </select>
+    </label>
+    <label> LinkedIn <input formControlName="linkedinUrl" /> </label>
+    <label> CV <input formControlName="cvUrl" /> </label>
+    <button type="submit" [disabled]="loading || form.invalid">Enregistrer</button>
+  </form>
+  <p><a routerLink="/profile">Annuler</a></p>
+</div>

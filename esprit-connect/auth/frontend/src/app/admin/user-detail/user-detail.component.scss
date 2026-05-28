@@ -1,0 +1,96 @@
+$brand-red: #e30613;
+
+.page { max-width: 48rem; }
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  h1 { margin: 0; }
+}
+
+.detail-avatar {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e0e0e0;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-size: .95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #888;
+  margin: 1.5rem 0 .6rem;
+  border-bottom: 1px solid #eee;
+  padding-bottom: .4rem;
+}
+
+.detail-dl {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: .35rem 1rem;
+  dt { font-weight: 600; color: #666; }
+}
+
+.review-panel {
+  background: #fff8e1;
+  border: 2px solid #ffc107;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+
+  &__title { margin: 0 0 .4rem; font-size: 1rem; color: #b45309; }
+  &__body { margin: 0 0 1rem; font-size: .9rem; color: #555; }
+  &__actions { display: flex; gap: .75rem; }
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .5rem; }
+
+.btn {
+  padding: .45rem .9rem;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: .88rem;
+  transition: opacity .15s;
+  &:disabled { opacity: .45; cursor: not-allowed; }
+  &:hover:not(:disabled) { opacity: .8; }
+
+  &--approve { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+  &--reject  { background: $brand-red; color: #fff; border-color: $brand-red; }
+  &--danger  { background: $brand-red; color: #fff; border-color: $brand-red; }
+  &--outline { background: transparent; color: $brand-red; }
+}
+
+// Status badge
+.status-badge {
+  display: inline-block;
+  padding: .2rem .6rem;
+  border-radius: 50px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  background: #e0e0e0; color: #555;
+
+  &[data-status='ACTIVE']               { background: #e8f5e9; color: #2e7d32; }
+  &[data-status='PENDING']              { background: #fff3e0; color: #e65100; }
+  &[data-status='PENDING_ADMIN_REVIEW'] { background: #fff8e1; color: #b45309; }
+  &[data-status='REJECTED']             { background: #fce4ec; color: #b71c1c; }
+  &[data-status='BANNED']               { background: #f3e5f5; color: #6a1b9a; }
+}
+.err {
+  color: var(--danger);
+}
+.ok {
+  color: var(--ok);
+}
+a {
+  color: var(--accent);
+}

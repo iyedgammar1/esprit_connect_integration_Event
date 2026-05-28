@@ -1,0 +1,120 @@
+﻿<div class="esprit-feed-layout events-module-layout">
+  <app-events-sidebar active="board" />
+
+  <!-- ===== MAIN ===== -->
+  <main class="main-content">
+    <div *ngIf="loading" class="empty-state">
+      <div class="spinner"></div>
+      <p>Chargement des événements...</p>
+    </div>
+
+    <div *ngIf="error && !loading" class="error-banner">{{ error }}</div>
+
+    <!-- Empty state -->
+    <div *ngIf="!loading && !error && evenements.length === 0" class="empty-state">
+      <img src="assets/calendar-icon.svg" alt="" width="100"
+        onerror="this.style.display='none'" />
+      <div class="empty-calendar-emoji"><i class="bi bi-calendar-event"></i></div>
+      <p class="empty-text">There are no active events at the moment</p>
+      <p class="empty-sub">Go ahead and create an event.</p>
+      <a routerLink="/events/post" class="btn-create">CREATE AN EVENT</a>
+    </div>
+
+    <!-- Events Grid -->
+    <div *ngIf="!loading && evenements.length > 0" class="events-grid">
+      <div class="event-card" *ngFor="let ev of evenements">
+        <div class="event-card-img">
+          <img *ngIf="ev.imageUrl" [src]="ev.imageUrl" [alt]="ev.name"
+            onerror="this.style.display='none'" />
+          <div *ngIf="ev.imageUrl" class="event-card-poster-overlay">
+            <strong>{{ ev.name }}</strong>
+            <span>{{ formatDate(ev.startDate) }}</span>
+          </div>
+          <div *ngIf="!ev.imageUrl" class="event-card-img-placeholder"><i class="bi bi-calendar-event"></i></div>
+        </div>
+        <div class="event-card-body">
+          <h3 class="event-title">{{ ev.name }}</h3>
+          <div class="event-meta"><i class="bi bi-geo-alt-fill"></i><span>{{ ev.location || 'Lieu non précisé' }}</span></div>
+          <div class="event-meta"><i class="bi bi-calendar-event-fill"></i><span>{{ formatDate(ev.startDate) }} - {{ formatTime(ev.startDate) }}</span></div>
+          <div class="event-meta"><i class="bi bi-people-fill"></i><span>{{ ev.maxParticipants ? 'Max ' + ev.maxParticipants : 'Unlimited' }}</span></div>
+          <div class="event-actions">
+            <a [routerLink]="['/events', ev.idEvenement]" class="btn-detail">Voir détails</a>
+            <a [routerLink]="['/events/edit', ev.idEvenement]" class="btn-edit" title="Modifier"><i class="bi bi-pencil-fill"></i></a>
+            <button class="btn-delete" (click)="deleteEvenement(ev.idEvenement!)" title="Supprimer"><i class="bi bi-trash-fill"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== RIGHT PANEL ===== -->
+  <aside class="right-panel">
+
+    <a routerLink="/events/post" class="btn-post-event">POST EVENT</a>
+
+    <!-- Calendar -->
+    <div class="calendar-widget">
+      <div class="cal-header">
+        <span class="cal-month-label">
+          {{ monthLabel }}
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="#333"><path d="M7 10l5 5 5-5z"/></svg>
+        </span>
+        <div class="cal-nav">
+          <button (click)="prevMonth()">
+            <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+          </button>
+          <button (click)="nextMonth()">
+            <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="cal-grid-header">
+        <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+      </div>
+      <div class="cal-grid">
+        <div *ngFor="let d of calendarDays"
+          class="cal-day-cell"
+          [class.today]="isToday(d)"
+          [class.has-events]="getDayEvents(d).length > 0"
+          [class.empty-day]="d === null"
+          (click)="selectDay(d)">
+          <span class="day-number">{{ d || '' }}</span>
+          <span class="event-dots" *ngIf="d !== null">
+            <span *ngFor="let item of getDayEvents(d).slice(0,3)" class="event-dot"
+              [style.background-color]="item.color"></span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selected day -->
+    <div class="selected-day-panel" *ngIf="selectedDay !== null">
+      <p class="selected-day-title"><i class="bi bi-calendar-event me-2"></i>{{ selectedDayLabel }}</p>
+      <div *ngIf="selectedDayEvents.length === 0" class="no-events-msg">No events this day</div>
+      <a *ngFor="let item of selectedDayEvents" class="selected-day-event"
+        [routerLink]="['/events', item.ev.idEvenement]">
+        <span class="selected-day-event-dot" [style.background-color]="item.color"></span>
+        <div>
+          <div class="selected-day-event-name">{{ item.ev.name }}</div>
+          <div class="selected-day-event-date">{{ formatDate(item.ev.startDate) }}</div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Location search -->
+    <div class="location-search">
+      <svg viewBox="0 0 24 24" class="loc-icon"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      <input type="text" placeholder="Search by location"
+        [(ngModel)]="searchQuery" (keyup.enter)="searchLocation()" />
+      <button (click)="searchLocation()">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+    </div>
+
+    <div *ngIf="mapError" class="map-error-msg">{{ mapError }}</div>
+    <div id="event-map" class="map-container"></div>
+
+  </aside>
+
+</div>
+

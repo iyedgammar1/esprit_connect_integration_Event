@@ -1,0 +1,35 @@
+<div class="ec-lang" [class.ec-lang--open]="langOpen()">
+  <button
+    type="button"
+    class="ec-lang__trigger"
+    (click)="toggleLang(); $event.stopPropagation()"
+    [attr.aria-expanded]="langOpen()"
+    [attr.aria-label]="i18n.t('langLabel')"
+  >
+    <span class="ec-lang__flag" aria-hidden="true">
+      <img [src]="i18n.langFlagSrc(i18n.lang())" alt="" width="22" height="22" decoding="async" />
+    </span>
+    <span class="ec-lang__code">{{ i18n.lang() === 'fr' ? 'FR' : 'EN' }}</span>
+    <span class="ec-lang__chev" aria-hidden="true"></span>
+  </button>
+  @if (langOpen()) {
+    <ul class="ec-lang__menu" role="listbox">
+      <li>
+        <button type="button" role="option" [attr.aria-selected]="i18n.lang() === 'fr'" (click)="pickLang('fr')">
+          <span class="ec-lang__flag" aria-hidden="true">
+            <img src="/flags/fr.png" alt="" width="22" height="22" decoding="async" />
+          </span>
+          <span class="ec-lang__menu-label">{{ i18n.t('langFr') }}</span>
+        </button>
+      </li>
+      <li>
+        <button type="button" role="option" [attr.aria-selected]="i18n.lang() === 'en'" (click)="pickLang('en')">
+          <span class="ec-lang__flag" aria-hidden="true">
+            <img src="/flags/gb.svg" alt="" width="22" height="22" decoding="async" />
+          </span>
+          <span class="ec-lang__menu-label">{{ i18n.t('langEn') }}</span>
+        </button>
+      </li>
+    </ul>
+  }
+</div>

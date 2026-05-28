@@ -1,0 +1,87 @@
+<div class="admin-resources">
+  <header class="page-head">
+    <div>
+      <h1>Validation des ressources</h1>
+      <p class="muted">Approuver ou refuser les documents soumis par la communauté.</p>
+    </div>
+    <div class="page-head__actions">
+      <button type="button" class="btn btn--primary" (click)="toggleAdd()">
+        {{ addOpen() ? 'Fermer' : '+ Ajouter une ressource' }}
+      </button>
+      <a routerLink="/user/resources" class="btn btn--ghost">← Retour Resources</a>
+    </div>
+  </header>
+
+  @if (addOpen()) {
+    <form class="publish-card" [formGroup]="addForm" (ngSubmit)="addResource()">
+      <h2>Nouvelle ressource (admin — publiée directement)</h2>
+      <label>
+        Titre
+        <input type="text" formControlName="title" placeholder="Ex. PFE BOOK 23-24" />
+      </label>
+      <label>
+        Description
+        <textarea formControlName="description" rows="3" placeholder="Courte description (min. 10 caractères)"></textarea>
+      </label>
+      <label>
+        URL du document
+        <input type="url" formControlName="documentUrl" placeholder="https://..." />
+      </label>
+      <label>
+        Image de couverture (optionnel)
+        <input type="url" formControlName="coverImageUrl" placeholder="https://..." />
+      </label>
+      <label>
+        Nombre d'éléments
+        <input type="number" formControlName="itemCount" min="1" />
+      </label>
+      <button type="submit" class="btn btn--primary">Publier</button>
+    </form>
+  }
+
+  <div class="filters">
+    <button type="button" class="btn" [class.btn--active]="filter() === 'PENDING'" (click)="setFilter('PENDING')">
+      En attente
+    </button>
+    <button type="button" class="btn" [class.btn--active]="filter() === 'ALL'" (click)="setFilter('ALL')">
+      Toutes
+    </button>
+  </div>
+
+  @if (message()) {
+    <p class="banner banner--ok">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="banner banner--err">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else if (!queue().length) {
+    <p class="muted">Aucune ressource dans cette liste.</p>
+  } @else {
+    <ul class="queue">
+      @for (r of queue(); track r.id) {
+        <li class="queue-item">
+          <div class="queue-item__main">
+            <h3>{{ r.title }}</h3>
+            <p class="muted">{{ r.description }}</p>
+            <p class="small">
+              Par {{ r.authorName }} ({{ r.authorRole }}) — {{ r.createdAt | date : 'medium' }}
+            </p>
+            <a [href]="r.documentUrl" target="_blank" rel="noopener">Voir le document</a>
+            <div class="queue-item__actions">
+              @if (r.status === 'PENDING') {
+                <button type="button" class="btn btn--ok" (click)="approve(r.id)">Autoriser</button>
+                <button type="button" class="btn btn--danger" (click)="reject(r.id)">Refuser</button>
+              } @else {
+                <span class="pill">{{ r.status }}</span>
+              }
+              <button type="button" class="btn btn--danger btn--sm" (click)="deleteResource(r.id)">Supprimer</button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

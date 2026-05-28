@@ -1,0 +1,32 @@
+.page {
+  max-width: 22rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+}
+
+button {
+  padding: 0.5rem 1rem;
+}
+
+.err {
+  color: var(--danger);
+}
+
+.muted {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.muted a {
+  color: var(--accent);
+}

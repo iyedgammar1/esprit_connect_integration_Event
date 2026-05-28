@@ -1,0 +1,63 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /api
+
+spring:
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/esprit_connect?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database-platform: org.hibernate.dialect.MySQLDialect
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+app:
+  cors:
+    allowed-origins: "http://localhost:4200,http://localhost:4203"
+  jwt:
+    secret: ${JWT_SECRET:esprit-connect-super-secret-key-change-in-production-at-least-256-bits}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}   # 24 h
+  linkedin:
+    client-id: ${LINKEDIN_CLIENT_ID:}
+    client-secret: ${LINKEDIN_CLIENT_SECRET:}
+    redirect-uri: ${LINKEDIN_REDIRECT_URI:http://localhost:8081/api/auth/linkedin/callback}
+    reset-code-ttl-minutes: 15
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}
+  verification:
+    token-ttl-minutes: 30
+    mock-ocr: true
+    tesseract-data-path: ""
+    tesseract-language: fra+eng
+  location:
+    # Photon (OpenStreetMap) — free geocoding autocomplete, no API key
+    photon-base-url: https://photon.komoot.io/api
+    default-limit: 15
+  admin:
+    email: admin@espritconnect.tn
+    password: Admin123!
+    # true = réinitialise le mot de passe admin à chaque démarrage (pratique en dev)
+    reset-password-on-startup: true
+  mail:
+    # Set MAIL_ENABLED=true and configure SMTP_* variables to send real emails
+    enabled: ${MAIL_ENABLED:true}
+    from: ${MAIL_FROM:Esprit Connect <noreply@espritconnect.tn>}

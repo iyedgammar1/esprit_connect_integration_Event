@@ -1,0 +1,114 @@
+<div class="find-grid">
+  <section class="main-col">
+    <div class="panel card intro-panel">
+      <div class="panel-head">
+        <div>
+          <h1>Mentoring</h1>
+          <p>Join the Esprit mentoring program by connecting with alumni mentor</p>
+        </div>
+        <nav class="module-icons" aria-label="Mentoring navigation">
+          <a routerLink="/monitoring/find" class="module-nav-icon" aria-label="Find a Mentor">
+            <span class="ec-icon icon-home active"></span>
+          </a>
+          <a routerLink="/monitoring/relationships" class="module-nav-icon" aria-label="Mentoring Relationships">
+            <span class="ec-icon icon-groups"></span>
+          </a>
+          <a routerLink="/monitoring/settings" class="module-nav-icon" aria-label="Settings">
+            <span class="ec-icon icon-gear"></span>
+          </a>
+        </nav>
+      </div>
+
+      <h2>Your Suggested Mentors</h2>
+      <div class="mentor-carousel">
+        <button type="button" class="slide-control previous-slide" aria-label="Previous mentors" (click)="scrollSuggestedMentors(-1)">&#8249;</button>
+        <div class="mentor-track" #mentorCarouselTrack>
+          <article class="mentor-card" *ngFor="let mentor of mentors; trackBy: trackByMentor">
+            <div class="avatar-placeholder"></div>
+            <span class="match">{{ mentor.matchPercentage ?? 0 }}% Match</span>
+            <strong>{{ mentor.user.fullName }}</strong>
+            <div class="mentor-actions">
+              <button class="btn-green" (click)="connect(mentor)">Connect</button>
+              <button class="btn-follow" [disabled]="followingIds.has(mentor.id)" (click)="follow(mentor)">
+                {{ followingIds.has(mentor.id) ? 'Following' : 'Follow' }}
+              </button>
+            </div>
+          </article>
+        </div>
+        <button type="button" class="slide-control next-slide" aria-label="Next mentors" (click)="scrollSuggestedMentors(1)">&#8250;</button>
+      </div>
+      <div class="alert success" *ngIf="message">{{ message }}</div>
+      <div class="alert error" *ngIf="error">{{ error }}</div>
+      <a class="red-link" routerLink="/monitoring/mentors" [queryParams]="{ tab: 'mentors' }">See all</a>
+    </div>
+
+    <div class="panel card map-panel">
+      <h2>Mentors In Your Area</h2>
+      <app-mentors-area-map
+        [clusters]="mapClusters"
+        [centerLat]="mapCenterLat"
+        [centerLng]="mapCenterLng"
+        [zoom]="mapZoom">
+      </app-mentors-area-map>
+      <a class="red-link" routerLink="/monitoring/mentors" [queryParams]="{ tab: 'location' }">See all</a>
+    </div>
+
+    <div class="panel card job-panel">
+      <h2>Find Mentors By Job Function</h2>
+      <ol class="job-list">
+        <li *ngFor="let item of jobFunctions; let i = index">
+          <span class="rank">{{ i + 1 }}</span>
+          <button type="button" class="job-filter-button label" (click)="openJobFunctionMentors(item)">{{ item.label }}</button>
+          <button type="button" class="job-filter-button count" (click)="openJobFunctionMentors(item)">{{ item.count }} Available Mentors</button>
+        </li>
+      </ol>
+      <a class="red-link" routerLink="/monitoring/mentors" [queryParams]="{ tab: 'mentors', section: 'work' }">Search by job function</a>
+    </div>
+  </section>
+
+  <aside class="right-col">
+    <div class="card match-card">
+      <h3>Find Your Match</h3>
+      <p>Search the directory for your mentor</p>
+      <div class="match-illustration" aria-hidden="true">
+        <svg class="match-illustration-svg" viewBox="0 0 120 72" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <path d="M18 50c0-6.6 5.4-12 12-12 2.2 0 4.2.6 6 1.6 1.6-4.4 5.8-7.6 10.8-7.6 6.3 0 11.4 5.1 11.4 11.4 0 .6-.1 1.2-.2 1.8 4.2 1.2 7.2 5.1 7.2 9.8 0 5.5-4.5 10-10 10H30c-6.6 0-12-5.4-12-12z" stroke="#c8c8c8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M62 48c0-5 4-9 9-9 1.6 0 3.1.4 4.4 1.2 1.2-3.3 4.3-5.7 8-5.7 4.7 0 8.6 3.8 8.6 8.6 0 .5-.1.9-.2 1.3 3.1.9 5.4 3.8 5.4 7.3 0 4.1-3.3 7.4-7.4 7.4H71c-5 0-9-4-9-9z" stroke="#c8c8c8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="72" cy="30" r="13" stroke="#c8c8c8" stroke-width="1.5"/>
+          <path d="M81 39l11 11" stroke="#c8c8c8" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <button class="btn-red match-search-button" routerLink="/monitoring/mentors" [queryParams]="{ tab: 'mentors' }">
+        <span class="ec-icon icon-search" aria-hidden="true"></span>
+        Find Your Own Mentor
+      </button>
+    </div>
+
+    <div class="card side-stat">
+      <h3>Find Mentors By Company</h3>
+      <div class="stat-list">
+        <div class="stat-row" *ngFor="let company of companies">
+          <img *ngIf="companyLogo(company) as logo" class="company-logo" [src]="logo" [alt]="company.label + ' logo'" />
+          <div class="stat-body">
+            <strong>{{ company.label }}</strong>
+            <button type="button" class="stat-link" (click)="openCompanyMentors(company)">{{ company.count }} Mentors work here</button>
+          </div>
+        </div>
+      </div>
+      <a class="red-link" routerLink="/monitoring/mentors" [queryParams]="{ tab: 'mentors', section: 'work' }">Search by company</a>
+    </div>
+
+    <div class="card side-stat">
+      <h3>Find Mentors By Industry</h3>
+      <div class="stat-list">
+        <div class="stat-row" *ngFor="let industry of industries">
+          <div class="stat-body">
+            <strong>{{ industry.label }}</strong>
+            <button type="button" class="stat-link" (click)="openIndustryMentors(industry)">{{ industry.count }} Available Mentors</button>
+          </div>
+        </div>
+      </div>
+      <a class="red-link" routerLink="/monitoring/mentors" [queryParams]="{ tab: 'mentors', section: 'work' }">Search by industry</a>
+    </div>
+  </aside>
+</div>

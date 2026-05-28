@@ -1,0 +1,13 @@
+<nav class="admin-nav">
+  <a routerLink="/admin/dashboard">{{ i18n.t('adminNavStats') }}</a>
+  <a routerLink="/admin/users" class="admin-nav__users">
+    {{ i18n.t('adminNavUsers') }}
+    @if (pendingCount() > 0) {
+      <span class="admin-nav__badge" [attr.title]="pendingCount() + ' ' + i18n.t('adminPendingBadge')">
+        {{ pendingCount() }}
+      </span>
+    }
+  </a>
+  <a routerLink="/profile">{{ i18n.t('adminNavProfile') }}</a>
+</nav>
+<router-outlet />

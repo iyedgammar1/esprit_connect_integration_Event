@@ -1,0 +1,56 @@
+.page { max-width: 64rem; overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--border); }
+
+.row-review td { background: #fffde7; }
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+select { margin-left: .5rem; }
+
+.pager { margin-top: 1rem; display: flex; align-items: center; gap: 1rem; }
+
+.status-badge {
+  display: inline-block;
+  padding: .18rem .55rem;
+  border-radius: 50px;
+  font-size: .72rem;
+  font-weight: 700;
+  background: #e0e0e0; color: #555;
+
+  &[data-status='ACTIVE']               { background: #e8f5e9; color: #2e7d32; }
+  &[data-status='PENDING']              { background: #fff3e0; color: #e65100; }
+  &[data-status='PENDING_ADMIN_REVIEW'] { background: #fff8e1; color: #b45309; }
+  &[data-status='REJECTED']             { background: #fce4ec; color: #b71c1c; }
+  &[data-status='BANNED']               { background: #f3e5f5; color: #6a1b9a; }
+}
+
+.muted { color: var(--muted); }
+a { color: var(--accent); }
+.err { color: var(--danger); }
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.78rem;
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &--approve { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+  &--reject { background: #e30613; color: #fff; border-color: #e30613; }
+  &--sm { font-size: 0.72rem; padding: 0.25rem 0.5rem; }
+}

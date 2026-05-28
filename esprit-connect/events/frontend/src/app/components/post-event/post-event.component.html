@@ -1,0 +1,308 @@
+﻿<div class="esprit-feed-layout events-module-layout">
+  <app-events-sidebar active="post" />
+
+  <!-- MAIN -->
+  <main class="form-main">
+    <div class="form-card">
+      <h2 class="form-title">{{ isEditMode ? 'Edit Event' : 'Post an Event' }}</h2>
+      <p class="form-subtitle">Fields marked with * are mandatory and must be completed before saving.</p>
+
+      <div class="alert alert-success" *ngIf="successMsg">{{ successMsg }}</div>
+      <div class="alert alert-error"   *ngIf="errorMsg"><i class="bi bi-exclamation-triangle-fill"></i> {{ errorMsg }}</div>
+
+      <!-- ===== IMAGE UPLOAD AREA ===== -->
+      <div class="img-section">
+        <!-- Cover preview -->
+        <div class="cover-area" (click)="triggerFileInput()">
+          <img *ngIf="previewSrc" [src]="previewSrc" alt="cover" class="cover-img" />
+          <div *ngIf="previewSrc && posterMode" class="cover-poster-overlay">
+            <div class="poster-badge">ESPRIT EVENT</div>
+            <div class="poster-title">{{ form.name || 'Event title' }}</div>
+            <div class="poster-meta">
+              <span *ngIf="form.startDate">{{ form.startDate | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span *ngIf="form.location">{{ form.location }}</span>
+            </div>
+          </div>
+          <div *ngIf="!previewSrc" class="cover-placeholder">
+            <span class="camera-icon"><i class="bi bi-camera-fill"></i></span>
+            <span class="cover-hint">Cliquez pour ajouter une image de couverture</span>
+          </div>
+          <div class="cover-overlay" *ngIf="previewSrc">
+            <span><i class="bi bi-arrow-repeat"></i> Changer l'image</span>
+          </div>
+        </div>
+
+        <div class="img-actions">
+          <button type="button" class="btn-upload" (click)="triggerFileInput()">
+            <i class="bi bi-upload"></i> Upload an image
+          </button>
+          <button type="button" class="btn-ai-image" (click)="generateImageAi()" [disabled]="aiLoading !== null">
+            <span *ngIf="aiLoading === 'image'" class="mini-spinner dark"></span>
+            <i class="bi bi-image-fill"></i> Trouver image réelle
+          </button>
+          <button type="button" class="btn-ai-image secondary" *ngIf="previewSrc" (click)="generateImageAi()" [disabled]="aiLoading !== null">
+            <i class="bi bi-arrow-repeat"></i> Autre photo
+          </button>
+          <button type="button" class="btn-remove" *ngIf="previewSrc" (click)="removeImage()">
+            <i class="bi bi-trash-fill"></i> Supprimer
+          </button>
+          <label class="poster-toggle">
+            <input type="checkbox" [(ngModel)]="posterMode" />
+            <span>Mode poster</span>
+          </label>
+          <span class="img-hint">Max size 10MB - JPG, PNG, GIF</span>
+        </div>
+
+        <div class="ai-image-note">
+          <div class="ai-image-note-title">AI Image Generator</div>
+          <p>
+            Le système récupère une vraie photo liée au contenu de l'événement : personnes, salle, objets ou ambiance.
+            Le mode poster ajoute le titre, la date et le lieu par-dessus la photo.
+          </p>
+          <small *ngIf="aiImageProvider">Dernière génération : {{ aiImageProvider }}</small>
+        </div>
+
+        <!-- Hidden file input -->
+        <input #fileInput type="file" accept="image/*" style="display:none"
+          (change)="onFileSelected($event)" />
+      </div>
+
+      <!-- ===== FIELDS GRID ===== -->
+      <div class="form-grid">
+        <div class="form-col">
+          <div class="field-group">
+            <label>Name *</label>
+            <input type="text" [(ngModel)]="form.name" placeholder="Event name" />
+          </div>
+          <div class="field-group">
+            <label>Link to event URL</label>
+            <input type="url" [(ngModel)]="form.linkUrl" placeholder="https://..." />
+          </div>
+          <div class="field-group">
+            <label>Event ID</label>
+            <input type="text" [(ngModel)]="form.eventExternalId" placeholder="EVT-001" />
+          </div>
+        </div>
+        <div class="form-col">
+          <div class="field-group">
+            <label>Location</label>
+            <input type="text" [(ngModel)]="form.location" placeholder="Amphi A, Esprit Tunis" />
+          </div>
+          <div class="field-group">
+            <label>Start date *</label>
+            <input type="datetime-local" [(ngModel)]="form.startDate" />
+          </div>
+          <div class="field-group">
+            <label>End date *</label>
+            <input type="datetime-local" [(ngModel)]="form.endDate" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Registration options -->
+      <div class="section-block">
+        <label class="section-label">Registration options</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="reg" value="INTERNAL_RSVP"
+              [checked]="form.registrationOption === 'INTERNAL_RSVP'"
+              (change)="form.registrationOption = 'INTERNAL_RSVP'" />
+            <span>Internal RSVP</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="reg" value="EXTERNAL_URL"
+              [checked]="form.registrationOption === 'EXTERNAL_URL'"
+              (change)="form.registrationOption = 'EXTERNAL_URL'" />
+            <span>External registration via URL</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="reg" value="EMBEDDED_FORM"
+              [checked]="form.registrationOption === 'EMBEDDED_FORM'"
+              (change)="form.registrationOption = 'EMBEDDED_FORM'" />
+            <span>Registration form embedded in description</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Description - Rich Text Editor -->
+      <div class="field-group">
+        <div class="description-header">
+          <label>Description</label>
+          <div class="ai-actions">
+            <button type="button" class="btn-ai" (click)="generateDescriptionAi()" [disabled]="aiLoading !== null">
+              <span *ngIf="aiLoading === 'generate'" class="mini-spinner"></span>
+              <i class="bi bi-stars"></i> Générer description avec AI
+            </button>
+            <button type="button" class="btn-ai" (click)="improveDescriptionAi()" [disabled]="aiLoading !== null">
+              <span *ngIf="aiLoading === 'improve'" class="mini-spinner"></span>
+              <i class="bi bi-magic"></i> Améliorer description
+            </button>
+            <button type="button" class="btn-ai secondary" (click)="generateTagsAi()" [disabled]="aiLoading !== null">
+              <span *ngIf="aiLoading === 'tags'" class="mini-spinner"></span>
+              <i class="bi bi-tags-fill"></i> Générer tags
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="aiTags.length" class="ai-tags">
+          <span *ngFor="let tag of aiTags" class="ai-tag">#{{ tag }}</span>
+        </div>
+
+        <div class="rte-wrapper">
+          <!-- Toolbar -->
+          <div class="rte-toolbar" (mousedown)="$event.preventDefault()">
+
+            <!-- Paragraph style -->
+            <select class="rte-select" (change)="execBlock($event)" title="Paragraph style">
+              <option value="p">Paragraph</option>
+              <option value="h1">Heading 1</option>
+              <option value="h2">Heading 2</option>
+              <option value="h3">Heading 3</option>
+              <option value="blockquote">Quote</option>
+              <option value="pre">Code</option>
+            </select>
+
+            <span class="rte-sep"></span>
+
+            <!-- Bold -->
+            <button type="button" class="rte-btn" (click)="execCmd('bold')" title="Bold"><b>B</b></button>
+            <!-- Italic -->
+            <button type="button" class="rte-btn rte-italic" (click)="execCmd('italic')" title="Italic">I</button>
+            <!-- Underline -->
+            <button type="button" class="rte-btn rte-underline" (click)="execCmd('underline')" title="Underline">U</button>
+            <!-- Strikethrough -->
+            <button type="button" class="rte-btn rte-strike" (click)="execCmd('strikeThrough')" title="Strikethrough">S</button>
+
+            <span class="rte-sep"></span>
+
+            <!-- Text color -->
+            <label class="rte-color-btn" title="Text color">
+              <span class="rte-color-label">
+                <svg width="14" height="14" viewBox="0 0 14 14"><text x="0" y="12" font-size="13" font-weight="bold" fill="currentColor">A</text></svg>
+                <span class="rte-color-bar" id="textColorBar" style="background:#000"></span>
+              </span>
+              <input type="color" value="#000000"
+                (input)="onTextColorChange($event)" />
+            </label>
+
+            <!-- Highlight color -->
+            <label class="rte-color-btn" title="Highlight / background color">
+              <span class="rte-color-label rte-hl-label">
+                <svg width="14" height="14" viewBox="0 0 14 14"><text x="0" y="12" font-size="11" fill="currentColor">ab</text></svg>
+                <span class="rte-color-bar" id="hlColorBar" style="background:#ffff00"></span>
+              </span>
+              <input type="color" value="#ffff00"
+                (input)="onHlColorChange($event)" />
+            </label>
+
+            <span class="rte-sep"></span>
+
+            <!-- Alignment -->
+            <button type="button" class="rte-btn" (click)="execCmd('justifyLeft')" title="Align left">
+              <svg width="14" height="14" viewBox="0 0 14 14"><rect x="0" y="1" width="14" height="2" rx="1"/><rect x="0" y="5" width="10" height="2" rx="1"/><rect x="0" y="9" width="14" height="2" rx="1"/><rect x="0" y="13" width="8" height="2" rx="1" y="11"/></svg>
+            </button>
+            <button type="button" class="rte-btn" (click)="execCmd('justifyCenter')" title="Align center">
+              <svg width="14" height="14" viewBox="0 0 14 14"><rect x="0" y="1" width="14" height="2" rx="1"/><rect x="2" y="5" width="10" height="2" rx="1"/><rect x="0" y="9" width="14" height="2" rx="1"/></svg>
+            </button>
+            <button type="button" class="rte-btn" (click)="execCmd('justifyRight')" title="Align right">
+              <svg width="14" height="14" viewBox="0 0 14 14"><rect x="0" y="1" width="14" height="2" rx="1"/><rect x="4" y="5" width="10" height="2" rx="1"/><rect x="0" y="9" width="14" height="2" rx="1"/></svg>
+            </button>
+
+            <span class="rte-sep"></span>
+
+            <!-- Lists -->
+            <button type="button" class="rte-btn" (click)="execCmd('insertUnorderedList')" title="Bullet list">
+              <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="1.5" cy="3" r="1.5"/><rect x="4" y="2" width="10" height="2" rx="1"/><circle cx="1.5" cy="8" r="1.5"/><rect x="4" y="7" width="10" height="2" rx="1"/><circle cx="1.5" cy="13" r="1.5"/><rect x="4" y="12" width="10" height="2" rx="1"/></svg>
+            </button>
+            <button type="button" class="rte-btn" (click)="execCmd('insertOrderedList')" title="Numbered list">
+              <svg width="14" height="14" viewBox="0 0 14 14"><text x="0" y="5" font-size="5" fill="currentColor">1.</text><rect x="5" y="2" width="9" height="2" rx="1"/><text x="0" y="10" font-size="5" fill="currentColor">2.</text><rect x="5" y="7" width="9" height="2" rx="1"/><text x="0" y="15" font-size="5" fill="currentColor">3.</text><rect x="5" y="12" width="9" height="2" rx="1"/></svg>
+            </button>
+
+            <span class="rte-sep"></span>
+
+            <!-- Remove formatting -->
+            <button type="button" class="rte-btn" (click)="execCmd('removeFormat')" title="Remove formatting">
+              <svg width="14" height="14" viewBox="0 0 14 14"><text x="0" y="11" font-size="11" fill="currentColor">T</text><line x1="9" y1="0" x2="14" y2="14" stroke="currentColor" stroke-width="1.5"/></svg>
+            </button>
+          </div>
+
+          <!-- Editable area -->
+          <div #descEditor
+            class="rte-body"
+            contenteditable="true"
+            (input)="syncDescription()"
+            (blur)="syncDescription()"
+            data-placeholder="Describe your event...">
+          </div>
+        </div>
+
+        <small class="char-count">{{ descLength }} / 8000</small>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- Capacity -->
+      <div class="section-block">
+        <label class="section-label">How many people should be allowed to register?</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="cap" [checked]="isUnlimited" (change)="onUnlimitedChange(true)" />
+            <span>Unlimited</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="cap" [checked]="!isUnlimited" (change)="onUnlimitedChange(false)" />
+            <span>Limit event to</span>
+            <input *ngIf="!isUnlimited" type="number" [(ngModel)]="form.maxParticipants"
+              class="capacity-input" min="1" placeholder="50" />
+          </label>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- Invite audience -->
+      <div class="toggle-row">
+        <span class="section-label">Do you want to invite an audience?</span>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="form.inviteAudience" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button class="btn-post" (click)="submit()" [disabled]="loading">
+          <span *ngIf="loading" class="btn-spinner"></span>
+          {{ isEditMode ? 'UPDATE' : 'POST' }}
+        </button>
+        <button class="btn-cancel" (click)="cancel()">CANCEL</button>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- ===== IMAGE CROP MODAL ===== -->
+<div class="modal-backdrop" *ngIf="showImageModal" (click)="cancelImage()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 class="modal-title">Edit Event Image</h3>
+    <p class="modal-sub">Drag or resize the window to crop the image.<br/>You can also move the image with arrow keys.</p>
+
+    <div class="crop-area">
+      <img [src]="rawImageSrc" class="crop-img" alt="preview"
+        (load)="onImageLoad($any($event.target))" />
+      <div class="crop-frame"></div>
+    </div>
+
+    <div class="modal-footer">
+      <small class="photo-hint">Photo: Max size 10MB</small>
+      <div class="modal-actions">
+        <button class="btn-apply" (click)="applyImage()">APPLY</button>
+        <button class="btn-cancel-modal" (click)="cancelImage()">CANCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,261 @@
+<!-- ============================================================
+     BackOffice Admin – Modération
+     ============================================================ -->
+<div class="container-fluid py-4 px-3 px-md-4">
+
+  <!-- En-tête -->
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <div style="width:48px;height:48px;background:linear-gradient(135deg,#ED1C24,#7c3aed);border-radius:14px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;flex-shrink:0">
+      <i class="bi bi-shield-fill"></i>
+    </div>
+    <div>
+      <h4 class="fw-bold mb-0" style="color:#1e293b">Modération</h4>
+      <p class="text-muted small mb-0">Gestion des signalements et des publications</p>
+    </div>
+  </div>
+
+  <!-- Cartes statistiques -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="ec-card p-3 d-flex align-items-center gap-3">
+        <div style="width:44px;height:44px;background:#FFF5F5;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <i class="bi bi-flag-fill text-primary" style="font-size:1.2rem"></i>
+        </div>
+        <div>
+          <div class="fw-bold" style="font-size:1.5rem;color:#1e293b;line-height:1">{{ reports.length }}</div>
+          <div class="small text-muted">Signalements</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="ec-card p-3 d-flex align-items-center gap-3">
+        <div style="width:44px;height:44px;background:#fef3c7;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <i class="bi bi-hourglass-split text-warning" style="font-size:1.2rem"></i>
+        </div>
+        <div>
+          <div class="fw-bold" style="font-size:1.5rem;color:#1e293b;line-height:1">
+            {{ reports.length }}
+          </div>
+          <div class="small text-muted">En attente</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="ec-card p-3 d-flex align-items-center gap-3">
+        <div style="width:44px;height:44px;background:#dcfce7;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <i class="bi bi-journal-text text-success" style="font-size:1.2rem"></i>
+        </div>
+        <div>
+          <div class="fw-bold" style="font-size:1.5rem;color:#1e293b;line-height:1">{{ allPosts.length }}</div>
+          <div class="small text-muted">Publications</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="ec-card p-3 d-flex align-items-center gap-3">
+        <div style="width:44px;height:44px;background:#fee2e2;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <i class="bi bi-eye-slash-fill text-danger" style="font-size:1.2rem"></i>
+        </div>
+        <div>
+          <div class="fw-bold" style="font-size:1.5rem;color:#1e293b;line-height:1">
+            {{ hiddenPostsCount }}
+          </div>
+          <div class="small text-muted">Masquées</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onglets -->
+  <div class="ec-card mb-4">
+    <div class="d-flex border-bottom px-3" style="gap:0">
+      <button class="py-3 px-4 border-0 bg-transparent fw-semibold transition"
+              [style.color]="activeTab === 'reports' ? '#ED1C24' : '#64748b'"
+              [style.borderBottom]="activeTab === 'reports' ? '2px solid #ED1C24' : '2px solid transparent'"
+              [style.marginBottom]="'-1px'"
+              (click)="activeTab = 'reports'; loadPendingReports()">
+        <i class="bi bi-flag me-2"></i>Signalements
+        <span *ngIf="reports.length > 0"
+              class="ms-2 badge rounded-pill"
+              style="background:#fee2e2;color:#dc2626;font-size:0.7rem">
+          {{ reports.length }}
+        </span>
+      </button>
+      <button class="py-3 px-4 border-0 bg-transparent fw-semibold"
+              [style.color]="activeTab === 'posts' ? '#ED1C24' : '#64748b'"
+              [style.borderBottom]="activeTab === 'posts' ? '2px solid #ED1C24' : '2px solid transparent'"
+              [style.marginBottom]="'-1px'"
+              (click)="activeTab = 'posts'; loadAllPosts()">
+        <i class="bi bi-journal-text me-2"></i>Publications
+      </button>
+    </div>
+
+    <!-- ==================== TAB : Signalements ==================== -->
+    <div *ngIf="activeTab === 'reports'" class="p-3">
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary mb-2"></div>
+        <div class="text-muted small">Chargement…</div>
+      </div>
+
+      <div *ngIf="!loading && reports.length === 0" class="text-center py-5">
+        <i class="bi bi-check-circle-fill text-success" style="font-size:2.5rem;opacity:0.6"></i>
+        <p class="fw-semibold mt-3 mb-1" style="color:#1e293b">Aucun signalement en attente</p>
+        <p class="small text-muted">Tout est propre !</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="!loading && reports.length > 0">
+        <table class="table align-middle mb-0" style="font-size:0.875rem">
+          <thead>
+            <tr style="background:#f8fafc;color:#64748b;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em">
+              <th class="border-0 py-2 ps-3">Signalé par</th>
+              <th class="border-0 py-2">Cible</th>
+              <th class="border-0 py-2">Raison</th>
+              <th class="border-0 py-2">Description</th>
+              <th class="border-0 py-2">Statut</th>
+              <th class="border-0 py-2">Date</th>
+              <th class="border-0 py-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of reports" class="border-top">
+              <td class="ps-3 py-3">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="ec-avatar ec-avatar-sm" style="background:linear-gradient(135deg,#6366f1,#4f46e5)">
+                    {{ r.reporterName.charAt(0) | uppercase }}
+                  </div>
+                  <span class="fw-semibold">{{ r.reporterName }}</span>
+                </div>
+              </td>
+              <td>
+                <span *ngIf="r.postId"
+                      style="background:#FFF5F5;color:#ED1C24;padding:3px 8px;border-radius:6px;font-size:0.78rem;font-weight:600">
+                  Publication #{{ r.postId }}
+                </span>
+                <span *ngIf="r.commentId"
+                      style="background:#f0fdf4;color:#16a34a;padding:3px 8px;border-radius:6px;font-size:0.78rem;font-weight:600">
+                  Commentaire #{{ r.commentId }}
+                </span>
+              </td>
+              <td>
+                <span style="background:#f1f5f9;color:#475569;padding:3px 8px;border-radius:6px;font-size:0.78rem;font-weight:500">
+                  {{ r.reason }}
+                </span>
+              </td>
+              <td style="max-width:180px;color:#64748b">{{ r.description || '—' }}</td>
+              <td>
+                <span class="badge rounded-pill"
+                      [style.background]="r.status==='PENDING' ? '#fef3c7' : r.status==='RESOLVED' ? '#dcfce7' : r.status==='REVIEWED' ? '#FFF5F5' : '#f1f5f9'"
+                      [style.color]="r.status==='PENDING' ? '#92400e' : r.status==='RESOLVED' ? '#166534' : r.status==='REVIEWED' ? '#1d4ed8' : '#475569'">
+                  {{ r.status }}
+                </span>
+              </td>
+              <td style="color:#94a3b8;font-size:0.8rem">{{ r.createdAt | date:'d MMM y' }}</td>
+              <td>
+                <div *ngIf="r.status === 'PENDING'" class="d-flex gap-1">
+                  <button class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center"
+                          style="width:30px;height:30px;background:#dcfce7;color:#16a34a;border:none"
+                          (click)="resolve(r, 'RESOLVED')" title="Résoudre">
+                    <i class="bi bi-check-lg" style="font-size:0.8rem"></i>
+                  </button>
+                  <button class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center"
+                          style="width:30px;height:30px;background:#f1f5f9;color:#64748b;border:none"
+                          (click)="resolve(r, 'DISMISSED')" title="Rejeter">
+                    <i class="bi bi-x-lg" style="font-size:0.8rem"></i>
+                  </button>
+                  <button class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center"
+                          style="width:30px;height:30px;background:#FFF5F5;color:#ED1C24;border:none"
+                          (click)="resolve(r, 'REVIEWED')" title="Marquer examiné">
+                    <i class="bi bi-eye" style="font-size:0.8rem"></i>
+                  </button>
+                </div>
+                <span *ngIf="r.status !== 'PENDING'" class="small text-muted">
+                  {{ r.resolvedByName || '—' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="totalPages > 1" class="d-flex justify-content-center align-items-center gap-3 pt-3">
+        <button class="btn btn-outline-primary btn-sm rounded-pill px-3"
+                [disabled]="page === 0"
+                (click)="page = page - 1; loadPendingReports()">
+          ← Précédent
+        </button>
+        <span class="small text-muted">{{ page + 1 }} / {{ totalPages }}</span>
+        <button class="btn btn-outline-primary btn-sm rounded-pill px-3"
+                [disabled]="page >= totalPages - 1"
+                (click)="page = page + 1; loadPendingReports()">
+          Suivant →
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB : Publications ==================== -->
+    <div *ngIf="activeTab === 'posts'" class="p-3">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0" style="font-size:0.875rem">
+          <thead>
+            <tr style="background:#f8fafc;color:#64748b;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em">
+              <th class="border-0 py-2 ps-3">Auteur</th>
+              <th class="border-0 py-2">Contenu</th>
+              <th class="border-0 py-2">Tags</th>
+              <th class="border-0 py-2">Statut</th>
+              <th class="border-0 py-2 text-center">❤️</th>
+              <th class="border-0 py-2 text-center">💬</th>
+              <th class="border-0 py-2">Date</th>
+              <th class="border-0 py-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let post of allPosts" class="border-top"
+                [style.background]="post.status === 'HIDDEN' ? '#fffbeb' : ''">
+              <td class="ps-3 py-3">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="ec-avatar ec-avatar-sm" style="background:linear-gradient(135deg,#f59e0b,#d97706)">
+                    {{ post.authorName.charAt(0) | uppercase }}
+                  </div>
+                  <span class="fw-semibold">{{ post.authorName }}</span>
+                </div>
+              </td>
+              <td style="max-width:220px;color:#475569">
+                {{ post.content | slice:0:70 }}{{ post.content.length > 70 ? '…' : '' }}
+              </td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  <span *ngFor="let t of post.tags" class="ec-tag" style="font-size:0.72rem">#{{ t }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="badge rounded-pill"
+                      [style.background]="post.status==='ACTIVE' ? '#dcfce7' : post.status==='HIDDEN' ? '#fef3c7' : '#fee2e2'"
+                      [style.color]="post.status==='ACTIVE' ? '#166534' : post.status==='HIDDEN' ? '#92400e' : '#991b1b'">
+                  {{ post.status }}
+                </span>
+              </td>
+              <td class="text-center text-muted">{{ post.reactionCount }}</td>
+              <td class="text-center text-muted">{{ post.commentCount }}</td>
+              <td style="color:#94a3b8;font-size:0.8rem">{{ post.createdAt | date:'d MMM y' }}</td>
+              <td>
+                <button *ngIf="post.status === 'ACTIVE'"
+                        class="btn btn-sm rounded-pill"
+                        style="background:#fef3c7;color:#92400e;border:none;font-size:0.78rem;padding:4px 12px"
+                        (click)="hidePost(post)">
+                  <i class="bi bi-eye-slash me-1"></i>Masquer
+                </button>
+                <button *ngIf="post.status === 'HIDDEN'"
+                        class="btn btn-sm rounded-pill"
+                        style="background:#dcfce7;color:#166534;border:none;font-size:0.78rem;padding:4px 12px"
+                        (click)="restorePost(post)">
+                  <i class="bi bi-eye me-1"></i>Restaurer
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

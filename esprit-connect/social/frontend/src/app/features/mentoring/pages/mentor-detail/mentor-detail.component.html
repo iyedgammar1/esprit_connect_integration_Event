@@ -1,0 +1,35 @@
+﻿<section class="card detail-panel" *ngIf="mentor">
+  <div class="panel-title">
+    <h1>Mentoring</h1>
+    <div class="module-icons" aria-hidden="true"><span class="ec-icon icon-home active"></span><span class="ec-icon icon-groups"></span><span class="ec-icon icon-gear"></span></div>
+  </div>
+
+  <button class="btn-ghost" (click)="back()">‹ Back</button>
+  <div class="profile-head">
+    <div class="avatar-placeholder"></div>
+    <div>
+      <h2>{{ mentor.user.fullName }}</h2>
+      <p>{{ mentor.jobTitle }}</p>
+      <span class="match">{{ mentor.matchPercentage }}% Match</span>
+    </div>
+    <button class="btn-green" (click)="connect()">Connect</button>
+  </div>
+
+  <div class="alert success" *ngIf="message">{{ message }}</div>
+  <div class="alert error" *ngIf="error">{{ error }}</div>
+
+  <div class="info-grid">
+    <div><strong>Company</strong><span>{{ mentor.company.name }}</span></div>
+    <div><strong>Industry</strong><span>{{ mentor.industry.name }}</span></div>
+    <div><strong>Job Function</strong><span>{{ mentor.jobFunction.name }}</span></div>
+    <div><strong>Address</strong><span>{{ mentor.address || 'Tunis, Tunisie' }}</span></div>
+  </div>
+
+  <h3>Biography</h3>
+  <p class="bio">{{ mentor.biography || 'Aucune biographie pour le moment.' }}</p>
+
+  <h3>Skills</h3>
+  <div class="chips"><span *ngFor="let skill of mentor.skills">{{ skill }}</span></div>
+</section>
+
+<div class="alert error" *ngIf="!mentor && error">{{ error }}</div>

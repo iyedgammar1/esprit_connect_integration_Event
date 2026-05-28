@@ -1,0 +1,4 @@
+/* Le top-header utilise les classes globales définies dans index.html
+   (ec-navbar, btn-dark-toggle, ec-card, ec-avatar, dropdown-menu, …)
+   pour matcher exactement le design Social. */
+:host { display: contents; }

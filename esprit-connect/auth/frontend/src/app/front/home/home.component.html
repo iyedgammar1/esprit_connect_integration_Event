@@ -1,0 +1,365 @@
+<div class="landing">
+  <header class="topbar">
+    <a
+      routerLink="/"
+      class="brand-block"
+      [attr.aria-label]="i18n.t('heroLine2') + ' — ' + i18n.t('tagline')"
+    >
+      <div class="text-brand-logo">
+        <div class="text-brand-logo__head">
+          <span class="text-brand-logo__line">
+            <span class="text-brand-logo__espr">espr</span><span class="text-brand-logo__tail"
+              ><span class="text-brand-logo__idotless">ı</span><span class="text-brand-logo__t">t</span></span
+            >
+          </span>
+          <p class="text-brand-logo__tag1">{{ i18n.t('tagline') }}</p>
+        </div>
+        <span class="text-brand-logo__rule" aria-hidden="true"></span>
+        <p class="text-brand-logo__tag2">{{ i18n.t('honori') }}</p>
+      </div>
+    </a>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn-join" (click)="openJoinModal()">{{ i18n.t('joinNow') }}</button>
+
+      @if (auth.loggedIn()) {
+        <a routerLink="/profile" class="link-signin">
+          <span class="icon-user" aria-hidden="true"></span>
+          {{ i18n.t('profile') }}
+        </a>
+        <button type="button" class="link-signin link-btn" (click)="auth.logout()">{{ i18n.t('logout') }}</button>
+      } @else {
+        <div class="signin-wrap">
+          <button
+            type="button"
+            class="link-signin link-btn"
+            (click)="toggleSignInPanel()"
+            [attr.aria-expanded]="signInPanelOpen()"
+            [attr.aria-controls]="signInPanelOpen() ? 'signin-panel' : null"
+          >
+            <span class="icon-user" aria-hidden="true"></span>
+            {{ i18n.t('signIn') }}
+          </button>
+          @if (signInPanelOpen()) {
+            <div
+              id="signin-panel"
+              class="signin-panel"
+              role="dialog"
+              aria-modal="true"
+              [attr.aria-label]="i18n.t('signIn')"
+            >
+              <span class="signin-panel__accent" aria-hidden="true"></span>
+              <button
+                type="button"
+                class="signin-panel__close"
+                (click)="closeSignInPanel()"
+                [attr.aria-label]="i18n.t('joinModalCloseAria')"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+
+              <div class="join-modal__stack signin-panel__oauth">
+                <button type="button" class="join-oauth join-oauth--linkedin" (click)="continueSignInVia('linkedin')">
+                  <span class="join-oauth__icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        fill="currentColor"
+                        d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+                      />
+                    </svg>
+                  </span>
+                  {{ i18n.t('joinOAuthLinkedIn') }}
+                </button>
+                <button type="button" class="join-oauth join-oauth--google" (click)="continueSignInVia('google')">
+                  <span class="join-oauth__icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        fill="#FFC107"
+                        d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.083 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
+                      />
+                      <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+                      <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.08 0-9.381-3.234-10.944-7.732L6.245 35.34C9.493 40.305 16.228 44 24 44z" />
+                      <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
+                    </svg>
+                  </span>
+                  {{ i18n.t('joinOAuthGoogle') }}
+                </button>
+                <button type="button" class="join-oauth join-oauth--apple" (click)="continueSignInVia('apple')">
+                  <span class="join-oauth__icon" aria-hidden="true">
+                    <svg width="18" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"
+                      />
+                    </svg>
+                  </span>
+                  {{ i18n.t('joinOAuthApple') }}
+                </button>
+              </div>
+
+              <div class="join-modal__or signin-panel__or" aria-hidden="true">
+                <span class="join-modal__or-line"></span>
+                <span class="join-modal__or-text">{{ i18n.t('joinOr') }}</span>
+                <span class="join-modal__or-line"></span>
+              </div>
+
+              <form class="signin-panel__form" [formGroup]="loginForm" (ngSubmit)="submitSignIn()">
+                @if (loginErrorMsg) {
+                  <p class="signin-panel__err">{{ loginErrorMsg }}</p>
+                }
+                <div class="signin-field">
+                  <input id="signin-email" type="email" formControlName="email" autocomplete="email" placeholder=" " />
+                  <label for="signin-email">{{ i18n.t('loginEmailLabel') }}</label>
+                </div>
+                <div class="signin-field">
+                  <input
+                    id="signin-password"
+                    type="password"
+                    formControlName="password"
+                    autocomplete="current-password"
+                    placeholder=" "
+                  />
+                  <label for="signin-password">{{ i18n.t('loginPasswordLabel') }}</label>
+                </div>
+                <button type="submit" class="signin-panel__submit" [disabled]="loginLoading || loginForm.invalid">
+                  {{ i18n.t('signIn') }}
+                </button>
+              </form>
+
+              <button type="button" class="signin-panel__forgot" (click)="goForgotPassword()">
+                {{ i18n.t('forgotPasswordQuestion') }}
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      <app-lang-switcher class="topbar-lang" />
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-inner">
+      <h1 class="hero-title">
+        <span class="line1">{{ i18n.t('heroLine1') }}</span>
+        <span class="line2">{{ i18n.t('heroLine2') }}</span>
+      </h1>
+      <a [routerLink]="getStartedLink()" class="btn-get-started">{{ i18n.t('getStarted') }}</a>
+    </div>
+  </section>
+
+  <section
+    class="features"
+    [class.features--visible]="featuresVisible()"
+    aria-labelledby="features-heading"
+  >
+    <h2 id="features-heading" class="sr-only">{{ i18n.t('featuresHeading') }}</h2>
+
+    <div class="features-row">
+      <div
+        class="features-media features-media--students"
+        role="img"
+        [attr.aria-label]="i18n.t('featConnectTitle')"
+      ></div>
+      <div class="features-col">
+        <article class="features-block">
+          <h3>{{ i18n.t('featConnectTitle') }}</h3>
+          <p>{{ i18n.t('featConnectBody') }}</p>
+        </article>
+        <article class="features-block">
+          <h3>{{ i18n.t('featGiveTitle') }}</h3>
+          <p>{{ i18n.t('featGiveBody') }}</p>
+        </article>
+        <article class="features-block">
+          <h3>{{ i18n.t('featExpandTitle') }}</h3>
+          <p>{{ i18n.t('featExpandBody') }}</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="features-row features-row--reverse">
+      <div class="features-col">
+        <article class="features-block">
+          <h3>{{ i18n.t('featReconnectTitle') }}</h3>
+          <p>{{ i18n.t('featReconnectBody') }}</p>
+        </article>
+        <article class="features-block">
+          <h3>{{ i18n.t('featCommunityTitle') }}</h3>
+          <p>{{ i18n.t('featCommunityBody') }}</p>
+        </article>
+      </div>
+      <div
+        class="features-media features-media--campus"
+        role="img"
+        [attr.aria-label]="i18n.t('featCommunityTitle')"
+      ></div>
+    </div>
+  </section>
+
+  <section
+    class="recent-jobs"
+    [class.recent-jobs--visible]="recentJobsVisible()"
+    aria-labelledby="recent-jobs-title"
+  >
+    <h2 id="recent-jobs-title" class="recent-jobs-title">{{ i18n.t('recentJobsTitle') }}</h2>
+    <div class="recent-jobs-rule" aria-hidden="true"></div>
+
+    <div class="recent-jobs-grid">
+      <article class="job-card">
+        <div class="job-card__logo job-card__logo--fnac" aria-hidden="true">fnac</div>
+        <h3 class="job-card__title">{{ i18n.t('job1Title') }}</h3>
+        <p class="job-card__company">{{ i18n.t('job1Company') }}</p>
+        <p class="job-card__snippet">{{ i18n.t('job1Snippet') }}</p>
+      </article>
+
+      <article class="job-card">
+        <div class="job-card__logo job-card__logo--dada" aria-hidden="true">dada</div>
+        <h3 class="job-card__title">{{ i18n.t('job2Title') }}</h3>
+        <p class="job-card__company">{{ i18n.t('job2Company') }}</p>
+        <p class="job-card__loc">
+          <span class="job-card__pin" aria-hidden="true"></span>
+          {{ i18n.t('job2Location') }}
+        </p>
+        <p class="job-card__snippet">{{ i18n.t('job2Snippet') }}</p>
+      </article>
+
+      <article class="job-card">
+        <div class="job-card__logo job-card__logo--kps" aria-hidden="true">KPS</div>
+        <h3 class="job-card__title">{{ i18n.t('job3Title') }}</h3>
+        <p class="job-card__company">{{ i18n.t('job3Company') }}</p>
+        <p class="job-card__loc">
+          <span class="job-card__pin" aria-hidden="true"></span>
+          {{ i18n.t('job3Location') }}
+        </p>
+        <p class="job-card__snippet">{{ i18n.t('job3Snippet') }}</p>
+      </article>
+    </div>
+
+    <a routerLink="/register" class="recent-jobs-cta">{{ i18n.t('recentJobsMore') }}</a>
+  </section>
+
+  <div class="landing-tail" [class.landing-tail--visible]="landingTailVisible()">
+    <section class="recently-joined" aria-labelledby="recently-joined-title">
+      <h2 id="recently-joined-title" class="recently-joined-title">{{ i18n.t('recentlyJoinedTitle') }}</h2>
+      <div class="recently-joined-rule" aria-hidden="true"></div>
+      <ul class="recently-joined-grid" role="list">
+        @for (id of joinAvatarIds; track id) {
+          <li>
+            <img
+              class="recently-joined-avatar"
+              [src]="joinAvatarUrl(id)"
+              alt=""
+              width="72"
+              height="72"
+              loading="lazy"
+              decoding="async"
+            />
+          </li>
+        }
+      </ul>
+    </section>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="site-footer__left">
+          <a class="site-footer__link" href="mailto:espritconnect@esprit.tn">
+            <span class="site-footer__glyph" aria-hidden="true">✉</span>
+            {{ i18n.t('footerEmail') }}
+          </a>
+          <p class="site-footer__address">
+            <span class="site-footer__glyph" aria-hidden="true">📍</span>
+            {{ i18n.t('footerAddress') }}
+          </p>
+        </div>
+        <div class="site-footer__right">
+          <a class="site-footer__link" href="#" (click)="$event.preventDefault()">{{ i18n.t('footerPrivacy') }}</a>
+          <p class="site-footer__powered">{{ i18n.t('footerPoweredPrefix') }} {{ footerYear }}</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="fab-stack">
+    <button type="button" class="fab fab-chat" [attr.aria-label]="i18n.t('chatAria')" (click)="openChatInfo()">
+      <span class="fab-bubble" aria-hidden="true"></span>
+    </button>
+    <button type="button" class="fab fab-trust" [attr.aria-label]="i18n.t('trustAria')" (click)="openTrustInfo()">
+      <span class="fab-check" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  @if (joinModalOpen()) {
+    <div class="join-modal-backdrop" (click)="closeJoinModal()"></div>
+    <div
+      class="join-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="join-welcome-title"
+    >
+      <button type="button" class="join-modal__close" (click)="closeJoinModal()" [attr.aria-label]="i18n.t('joinModalCloseAria')">
+        <span aria-hidden="true">×</span>
+      </button>
+      <h2 id="join-welcome-title" class="join-modal__title">{{ i18n.t('joinWelcomeTitle') }}</h2>
+      <p class="join-modal__lead">{{ i18n.t('joinWelcomeBody') }}</p>
+
+      <div class="join-modal__stack">
+        <button type="button" class="join-oauth join-oauth--linkedin" (click)="continueJoinVia('linkedin')">
+          <span class="join-oauth__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                fill="currentColor"
+                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+              />
+            </svg>
+          </span>
+          {{ i18n.t('joinOAuthLinkedIn') }}
+        </button>
+        <button type="button" class="join-oauth join-oauth--google" (click)="continueJoinVia('google')">
+          <span class="join-oauth__icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+              <path
+                fill="#FFC107"
+                d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.083 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
+              />
+              <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
+              <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.08 0-9.381-3.234-10.944-7.732L6.245 35.34C9.493 40.305 16.228 44 24 44z" />
+              <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z" />
+            </svg>
+          </span>
+          {{ i18n.t('joinOAuthGoogle') }}
+        </button>
+        <button type="button" class="join-oauth join-oauth--apple" (click)="continueJoinVia('apple')">
+          <span class="join-oauth__icon" aria-hidden="true">
+            <svg width="18" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"
+              />
+            </svg>
+          </span>
+          {{ i18n.t('joinOAuthApple') }}
+        </button>
+      </div>
+
+      <div class="join-modal__or" aria-hidden="true">
+        <span class="join-modal__or-line"></span>
+        <span class="join-modal__or-text">{{ i18n.t('joinOr') }}</span>
+        <span class="join-modal__or-line"></span>
+      </div>
+
+      <button type="button" class="join-modal__email" (click)="continueJoinVia('email')">{{ i18n.t('joinRegisterEmail') }}</button>
+
+      <p class="join-modal__foot">
+        <button type="button" class="join-modal__login-link" (click)="goLoginFromJoin()">{{ i18n.t('joinAlreadyMember') }}</button>
+      </p>
+    </div>
+  }
+
+  @if (infoDialog(); as d) {
+    <div class="modal-backdrop" (click)="closeDialog()"></div>
+    <div class="modal" role="dialog" [attr.aria-labelledby]="'dlg-title'" aria-modal="true">
+      <h2 id="dlg-title">{{ d.title }}</h2>
+      <p>{{ d.body }}</p>
+      <button type="button" class="btn-close-modal" (click)="closeDialog()">OK</button>
+    </div>
+  }
+</div>

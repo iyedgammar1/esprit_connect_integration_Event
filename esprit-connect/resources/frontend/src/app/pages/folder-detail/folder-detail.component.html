@@ -1,0 +1,176 @@
+<div class="folder-page">
+  <!-- Header: back + folder title -->
+  <section class="folder-head">
+    <button type="button" class="link-back" (click)="back()">← Back to folders</button>
+    <h1>{{ folder()?.title ?? 'Folder' }}</h1>
+    @if (folder()?.description) {
+      <p class="muted">{{ folder()!.description }}</p>
+    }
+    <div class="folder-head__meta">
+      <span class="pill">{{ children().length }} file{{ children().length > 1 ? 's' : '' }}</span>
+      @if (folder()?.authorName) {
+        <span class="muted small">Created by {{ folder()!.authorName }}</span>
+      }
+    </div>
+  </section>
+
+  @if (message()) { <p class="banner banner--ok">{{ message() }}</p> }
+  @if (error()) { <p class="banner banner--err">{{ error() }}</p> }
+
+  <!-- Actions -->
+  <div class="actions-row">
+    <button type="button" class="btn btn--primary" (click)="startAdd()">
+      @if (isAdmin()) { + Add a file }
+      @else { + Submit a file }
+    </button>
+  </div>
+
+  <!-- Form: add a file to THIS folder -->
+  @if (addOpen()) {
+    <form class="publish-card" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="publish-card__head">
+        <h3>Add a file to the folder "{{ folder()?.title }}"</h3>
+        <button type="button" class="close" (click)="closeAdd()" aria-label="Close">×</button>
+      </div>
+
+      <div class="publish-card__grid">
+        <label class="full">
+          File title <span class="req">*</span>
+          <input type="text" formControlName="title" placeholder="e.g. PFE Book - Tunisie Telecom" />
+          @if (form.get('title')?.invalid && form.get('title')?.touched) {
+            <span class="field-error">Title required (3 characters min).</span>
+          }
+        </label>
+
+        <label class="full">
+          Description <span class="req">*</span>
+          <textarea formControlName="description" rows="3" placeholder="Describe this file…"></textarea>
+          @if (form.get('description')?.invalid && form.get('description')?.touched) {
+            <span class="field-error">Description required (3 characters min).</span>
+          }
+        </label>
+
+        <div class="full file-upload-zone">
+          <span class="file-upload-label">Document <span class="req">*</span></span>
+
+          <!-- Mode toggle : upload file OR external URL -->
+          <div class="mode-toggle" role="tablist" aria-label="Document source">
+            <button type="button" role="tab"
+                    class="mode-toggle__btn"
+                    [class.is-active]="inputMode() === 'file'"
+                    (click)="setInputMode('file')">
+              📂 Upload file
+            </button>
+            <button type="button" role="tab"
+                    class="mode-toggle__btn"
+                    [class.is-active]="inputMode() === 'url'"
+                    (click)="setInputMode('url')">
+              🔗 External URL
+            </button>
+          </div>
+
+          @if (inputMode() === 'file') {
+            <p class="file-upload-hint">PDF, Word, PowerPoint, Excel, TXT — max 50 MB</p>
+
+            <input
+              type="file"
+              id="folder-file-input"
+              accept=".pdf,.txt,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
+              style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"
+              (change)="onFileChange($event)"
+            />
+
+            @if (uploading()) {
+              <div class="file-uploading">⏳ Uploading…</div>
+            } @else if (uploadedFile()) {
+              <div class="file-preview">
+                <span class="file-preview__icon">{{ fileUploadSvc.iconFor(uploadedFile()!.type) }}</span>
+                <div class="file-preview__info">
+                  <span class="file-preview__name">{{ uploadedFile()!.originalName }}</span>
+                  <span class="file-preview__meta">{{ uploadedFile()!.type }} · {{ fileUploadSvc.formatSize(uploadedFile()!.size) }}</span>
+                </div>
+                <span class="file-preview__ok">✅ Ready</span>
+                <button type="button" class="file-replace-btn" (click)="triggerFileInput()">🔄</button>
+              </div>
+            } @else {
+              <button type="button" class="file-drop-area" (click)="triggerFileInput()">
+                <span class="file-drop-area__icon">📂</span>
+                <span class="file-drop-area__text">Click to choose a file</span>
+              </button>
+              @if (form.get('documentUrl')?.invalid && form.get('documentUrl')?.touched) {
+                <span class="field-error">Please select a document.</span>
+              }
+            }
+
+            @if (uploadError()) { <div class="upload-error">⚠️ {{ uploadError() }}</div> }
+
+            @if (uploadedFile()?.coverUrl) {
+              <div class="cover-preview">
+                <span class="cover-preview__label">📸 Cover (first page):</span>
+                <img [src]="uploadedFile()!.coverUrl" alt="PDF preview" class="cover-preview__img" />
+              </div>
+            }
+          } @else {
+            <!-- URL mode -->
+            <p class="file-upload-hint">Paste a direct link (Google Drive, OneDrive, public website…).</p>
+            <input
+              type="url"
+              class="url-input"
+              formControlName="documentUrl"
+              placeholder="https://example.com/document.pdf"
+            />
+            @if (form.get('documentUrl')?.invalid && form.get('documentUrl')?.touched) {
+              <span class="field-error">
+                @if (form.get('documentUrl')?.errors?.['required']) { Please enter a URL. }
+                @else if (form.get('documentUrl')?.errors?.['maxlength']) { URL is too long. }
+              </span>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="publish-card__actions">
+        <button type="button" class="btn btn--ghost" (click)="closeAdd()">Cancel</button>
+        <button type="submit" class="btn btn--primary" [disabled]="uploading()">
+          @if (uploading()) { ⏳ Uploading… }
+          @else { {{ isAdmin() ? 'Publish' : 'Submit for review' }} }
+        </button>
+      </div>
+    </form>
+  }
+
+  <!-- File list (screenshot 2 style) -->
+  @if (loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (!children().length) {
+    <div class="empty">
+      <p>No files in this folder yet.</p>
+      <p class="muted small">Be the first to submit one — admin will validate your submission.</p>
+    </div>
+  } @else {
+    <ul class="file-list">
+      @for (r of children(); track r.id) {
+        <li class="file-row" (click)="openDocument(r)" role="button" [attr.aria-label]="'Open ' + r.title">
+          <div class="file-row__thumb" [style.background]="thumbStyle(r)">
+            <span class="file-row__icon">📄</span>
+          </div>
+          <div class="file-row__body">
+            <strong>{{ r.title }}</strong>
+            <div class="muted small">
+              File · Created: {{ r.createdAt | date:'d MMMM, y' }}
+              @if (r.processedAt) { · Last updated: {{ r.processedAt | date:'d MMMM, y' }} }
+            </div>
+          </div>
+          <button type="button" class="file-row__action" title="Download / Open"
+                  (click)="openDocument(r, $event)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

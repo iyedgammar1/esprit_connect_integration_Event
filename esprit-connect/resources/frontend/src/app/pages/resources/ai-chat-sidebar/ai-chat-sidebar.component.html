@@ -1,0 +1,81 @@
+<aside class="ai-chat" [class.is-collapsed]="collapsed()">
+  <!-- Header -->
+  <header class="ai-chat__head">
+    <button type="button" class="ai-chat__toggle" (click)="toggle()" [attr.aria-label]="collapsed() ? 'Expand' : 'Collapse'">
+      @if (collapsed()) { ◀ } @else { ▶ }
+    </button>
+
+    @if (!collapsed()) {
+      <div class="ai-chat__title">
+        <span class="ai-chat__icon">🤖</span>
+        <div>
+          <strong>PFE Advisor</strong>
+          <span class="muted small">AI assistant</span>
+        </div>
+      </div>
+      <button type="button" class="ai-chat__clear" (click)="clear()" title="Clear conversation">🗑</button>
+    } @else {
+      <span class="ai-chat__icon">🤖</span>
+    }
+  </header>
+
+  @if (!collapsed()) {
+    <!-- Demo banner -->
+    @if (demoMode()) {
+      <p class="ai-chat__demo">
+        ⚙️ Demo mode — set <code>GROQ_API_KEY</code> in the backend to enable real AI replies.
+      </p>
+    }
+
+    <!-- Thread -->
+    <div class="ai-chat__thread" #thread>
+      @if (messages().length === 0) {
+        <div class="ai-chat__empty">
+          <p>👋 Hi! I'm your <strong>PFE Advisor</strong>.</p>
+          <p class="muted small">Tell me your major and what you're looking for — I'll guide you to the right folders and companies based on past PFE Books.</p>
+          <div class="ai-chat__chips">
+            @for (chip of suggestionChips(); track chip) {
+              <button type="button" class="ai-chat__chip" (click)="pickSuggestion(chip)">{{ chip }}</button>
+            }
+          </div>
+        </div>
+      }
+
+      @for (m of messages(); track $index) {
+        <div class="ai-chat__msg" [class.is-user]="m.role === 'user'" [class.is-assistant]="m.role === 'assistant'">
+          <span class="ai-chat__avatar">{{ m.role === 'user' ? '👤' : '🤖' }}</span>
+          <div class="ai-chat__bubble">
+            @for (line of m.content.split('\n'); track $index) {
+              @if (line) { <p>{{ line }}</p> }
+            }
+          </div>
+        </div>
+      }
+
+      @if (sending()) {
+        <div class="ai-chat__msg is-assistant">
+          <span class="ai-chat__avatar">🤖</span>
+          <div class="ai-chat__bubble ai-chat__bubble--typing">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Input -->
+    <form class="ai-chat__input-row" (submit)="$event.preventDefault(); send()">
+      <textarea
+        rows="2"
+        class="ai-chat__input"
+        placeholder="Ask the advisor… (Enter to send, Shift+Enter for newline)"
+        [value]="input()"
+        (input)="input.set($any($event.target).value)"
+        (keydown.enter)="onEnter($event)"
+        [disabled]="sending()"
+      ></textarea>
+      <button type="submit" class="ai-chat__send" [disabled]="sending() || !input().trim()" aria-label="Send">
+        @if (sending()) { … } @else { ➤ }
+      </button>
+    </form>
+  }
+</aside>

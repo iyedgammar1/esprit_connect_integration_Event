@@ -1,0 +1,431 @@
+<div class="resources-layout">
+<div class="resources-page">
+  <section class="hero">
+    <div>
+      <h1>Resources</h1>
+      <p class="muted">The space to organize all of your knowledge resources in a simple and intuitive way.</p>
+    </div>
+    @if (isAdmin()) {
+      <span class="role-badge role-badge--admin">Admin</span>
+    } @else {
+      <span class="role-badge">{{ user()?.displayName }}</span>
+    }
+  </section>
+
+  @if (message()) {
+    <p class="banner banner--ok">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="banner banner--err">{{ error() }}</p>
+  }
+
+  <section class="explore">
+    <div class="explore__head">
+      <div class="explore__title">
+        <h2>Explore Folders</h2>
+        <div class="sort">
+          <span class="sort__label">Sort:</span>
+          <button type="button" class="sort__btn" (click)="toggleSort()">
+            <span class="sort__current">{{ sortLabel() }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          @if (sortOpen()) {
+            <div class="sort__menu">
+              <button type="button" (click)="pickSort('updated')">Last updated</button>
+              <button type="button" (click)="pickSort('name')">Name</button>
+              <button type="button" (click)="pickSort('items')">Items count</button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="explore__tools">
+        <label class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search for a folder, file, link, etc."
+            [value]="search()"
+            (input)="setSearch($any($event.target).value)"
+          />
+        </label>
+
+        <div class="view-toggle" role="tablist">
+          <button
+            type="button"
+            class="view-toggle__btn"
+            [class.is-active]="view() === 'grid'"
+            (click)="setView('grid')"
+            aria-label="Grid view"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="view-toggle__btn"
+            [class.is-active]="view() === 'list'"
+            (click)="setView('list')"
+            aria-label="List view"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      @if (isAdmin()) {
+        <button type="button" class="btn btn--primary" (click)="startCreate()">
+          + New folder
+        </button>
+      } @else {
+        <p class="muted small info-tip">
+          💡 Open a folder to submit a file. An admin will validate your submission.
+        </p>
+      }
+      @if (isAdmin() && pendingCount() > 0) {
+        <button
+          type="button"
+          class="btn btn--ghost"
+          [class.is-on]="showPendingOnly()"
+          (click)="togglePending()"
+        >
+          {{ showPendingOnly() ? 'Show all' : 'To review' }}
+          <span class="pill">{{ pendingCount() }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- ── Create / edit form ─────────────────────────────────────────── -->
+    @if (publishOpen()) {
+      <form class="publish-card" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="publish-card__head">
+          <h3>{{ editingId() ? 'Edit folder' : 'New folder' }}</h3>
+          <button type="button" class="close" (click)="closeForm()" aria-label="Close">×</button>
+        </div>
+        <p class="muted small" style="margin:0 0 0.5rem 0;">
+          Create a grouping folder (e.g. "PFE BOOK 23-24"). Users will then be able to add files inside.
+        </p>
+        <div class="publish-card__grid">
+          <!-- Title -->
+          <label>
+            Title <span class="req">*</span>
+            <input type="text" formControlName="title" placeholder="e.g. PFE BOOK 23-24" />
+            @if (form.get('title')?.invalid && form.get('title')?.touched) {
+              <span class="field-error">
+                @if (form.get('title')?.errors?.['required']) { Title is required. }
+                @else if (form.get('title')?.errors?.['minlength']) { Minimum 3 characters. }
+                @else if (form.get('title')?.errors?.['maxlength']) { Maximum 255 characters. }
+              </span>
+            }
+          </label>
+
+          <!-- Items count -->
+          <label>
+            Items count
+            <input type="number" formControlName="itemCount" min="0" />
+            @if (form.get('itemCount')?.invalid && form.get('itemCount')?.touched) {
+              <span class="field-error">Must be 0 or more.</span>
+            }
+          </label>
+
+          <!-- Description -->
+          <label class="full">
+            Description <span class="req">*</span>
+            <textarea formControlName="description" rows="3" placeholder="Describe this folder…"></textarea>
+            @if (form.get('description')?.invalid && form.get('description')?.touched) {
+              <span class="field-error">
+                @if (form.get('description')?.errors?.['required']) { Description is required. }
+                @else if (form.get('description')?.errors?.['minlength']) { Minimum 3 characters. }
+              </span>
+            }
+          </label>
+
+          <!-- Cover image (optional) -->
+          <div class="full file-upload-zone">
+            <span class="file-upload-label">Cover image <span class="muted small">(optional)</span></span>
+            <p class="file-upload-hint">PNG, JPG, GIF, WEBP, SVG — folder illustration.</p>
+
+            <input
+              type="file"
+              id="doc-file-input"
+              accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
+              style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"
+              (change)="onFileChange($event)"
+            />
+
+            @if (uploading()) {
+              <div class="file-uploading">
+                <span>⏳</span>
+                <span>Uploading…</span>
+              </div>
+            } @else if (uploadedFile()) {
+              <div class="file-preview">
+                <span class="file-preview__icon">{{ fileUploadSvc.iconFor(uploadedFile()!.type) }}</span>
+                <div class="file-preview__info">
+                  <span class="file-preview__name">{{ uploadedFile()!.originalName }}</span>
+                  <span class="file-preview__meta">{{ uploadedFile()!.type }} · {{ fileUploadSvc.formatSize(uploadedFile()!.size) }}</span>
+                </div>
+                <span class="file-preview__ok">✅ Ready</span>
+                <button type="button" class="file-replace-btn" (click)="triggerFileInput()">🔄</button>
+              </div>
+            } @else if (existingFileName()) {
+              <div class="file-preview file-preview--existing">
+                <span class="file-preview__icon">📎</span>
+                <div class="file-preview__info">
+                  <span class="file-preview__name">{{ existingFileName() }}</span>
+                  <span class="file-preview__meta">Existing file</span>
+                </div>
+                <button type="button" class="file-replace-btn" (click)="triggerFileInput()">🔄 Replace</button>
+              </div>
+            } @else {
+              <button type="button" class="file-drop-area" (click)="triggerFileInput()">
+                <span class="file-drop-area__icon">🖼️</span>
+                <span class="file-drop-area__text">Click to choose an image</span>
+                <span class="file-drop-area__hint">PNG · JPG · GIF · WEBP · SVG</span>
+              </button>
+            }
+
+            <!-- Upload error -->
+            @if (uploadError()) {
+              <div class="upload-error">⚠️ {{ uploadError() }}</div>
+            }
+
+            <!-- Cover preview -->
+            @if (uploadedFile()?.coverUrl) {
+              <div class="cover-preview">
+                <span class="cover-preview__label">📸 Cover preview:</span>
+                <img [src]="uploadedFile()!.coverUrl" alt="Folder cover" class="cover-preview__img" />
+              </div>
+            }
+          </div>
+        </div>
+        <div class="publish-card__actions">
+          <button type="button" class="btn btn--ghost" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="btn btn--primary" [disabled]="uploading()">
+            @if (uploading()) { ⏳ Uploading… }
+            @else { {{ editingId() ? 'Save' : 'Create folder' }} }
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (loading()) {
+      <p class="muted">Loading…</p>
+    } @else if (!visible().length) {
+      <div class="empty">
+        <p>No resources yet.</p>
+      </div>
+    } @else if (view() === 'grid') {
+      <div class="grid">
+        @for (r of visible(); track r.id) {
+          <article class="card" [class.card--pending]="r.status === 'PENDING'"
+                   (click)="openDocument(r)" role="button"
+                   [attr.aria-label]="'Open ' + r.title"
+                   style="cursor:pointer">
+            <div class="card__cover" [style.background]="coverStyle(r)">
+              <span class="card__meta">
+                {{ r.itemCount }} Items · {{ r.createdAt | date : 'd MMM. y' }}
+              </span>
+              @if (r.status === 'PENDING') {
+                <span class="card__status">Pending</span>
+              } @else if (r.status === 'REJECTED') {
+                <span class="card__status card__status--rejected">Rejected</span>
+              }
+              <div class="card__cover-title">{{ r.title }}</div>
+            </div>
+            <div class="card__foot">
+              <span class="card__avatar" aria-hidden="true">{{ (r.authorName || '?').charAt(0) }}</span>
+              <div class="card__info">
+                <h3>{{ r.title }}</h3>
+                <p class="muted small">{{ r.description }}</p>
+              </div>
+              @if (isAdmin()) {
+                <div class="card__menu" (click)="$event.stopPropagation()">
+                  @if (r.status === 'PENDING') {
+                    <button type="button" class="icon-action icon-action--review" title="Review" (click)="openReview(r); $event.stopPropagation()">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                      </svg>
+                    </button>
+                    <button type="button" class="icon-action" title="Approve" (click)="approve(r)">✓</button>
+                    <button type="button" class="icon-action icon-action--no" title="Reject" (click)="reject(r)">×</button>
+                  }
+                  <button type="button" class="icon-action" title="Edit" (click)="startEdit(r)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z" />
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-action icon-action--del" title="Delete" (click)="deleteResource(r)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      <path d="M10 11v6M14 11v6" />
+                    </svg>
+                  </button>
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <ul class="list">
+        @for (r of visible(); track r.id) {
+          <li class="list-item" [class.list-item--pending]="r.status === 'PENDING'"
+              (click)="openDocument(r)" role="button"
+              [attr.aria-label]="'Open ' + r.title"
+              style="cursor:pointer">
+            <div class="list-item__thumb" [style.background]="coverStyle(r)"></div>
+            <div class="list-item__body">
+              <strong>{{ r.title }}</strong>
+              <p class="muted small">{{ r.description }}</p>
+              <small class="muted">
+                {{ r.itemCount }} Items · {{ r.createdAt | date : 'd MMM. y' }} · {{ r.authorName }}
+              </small>
+            </div>
+            @if (r.status === 'PENDING') {
+              <span class="pill pill--pending">Pending</span>
+            }
+            @if (isAdmin()) {
+              <div class="list-item__actions" (click)="$event.stopPropagation()">
+                @if (r.status === 'PENDING') {
+                  <button type="button" class="btn btn--xs btn--outline" (click)="openReview(r)">Review</button>
+                  <button type="button" class="btn btn--xs btn--primary" (click)="approve(r)">Approve</button>
+                  <button type="button" class="btn btn--xs btn--ghost" (click)="reject(r)">Reject</button>
+                }
+                <button type="button" class="btn btn--xs btn--ghost" (click)="startEdit(r)">Edit</button>
+                <button type="button" class="btn btn--xs btn--danger" (click)="deleteResource(r)">Delete</button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>
+
+<!-- AI advisor sidebar (right column) — STUDENTS ONLY -->
+@if (isStudent()) {
+  <app-ai-chat-sidebar />
+}
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     Admin review panel  (opened via notification or "Review" button)
+     ══════════════════════════════════════════════════════════════════════ -->
+@if (reviewOpen() && reviewResource(); as r) {
+  <div class="review-overlay" (click)="closeReview()">
+    <div class="review-panel" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+
+      <!-- Header -->
+      <div class="review-panel__head">
+        <div>
+          <h2>Resource review</h2>
+          <p class="muted small">Submitted by <strong>{{ r.authorName }}</strong>
+            @if (r.authorRole) { · {{ r.authorRole | slice:5 }} }
+          </p>
+        </div>
+        <button type="button" class="close" (click)="closeReview()" aria-label="Close">×</button>
+      </div>
+
+      <!-- Current status -->
+      <div class="review-panel__status">
+        @if (r.status === 'PENDING') {
+          <span class="status-badge status-badge--pending">⏳ Pending review</span>
+        } @else if (r.status === 'APPROVED') {
+          <span class="status-badge status-badge--approved">✅ Approved</span>
+        } @else {
+          <span class="status-badge status-badge--rejected">❌ Rejected</span>
+        }
+        <span class="muted small">Submitted on {{ r.createdAt | date:'d MMM y, HH:mm' }}</span>
+      </div>
+
+      <!-- Resource details -->
+      <div class="review-panel__body">
+        <div class="review-field">
+          <span class="review-field__label">Title</span>
+          <span class="review-field__value">{{ r.title }}</span>
+        </div>
+        <div class="review-field">
+          <span class="review-field__label">Description</span>
+          <span class="review-field__value">{{ r.description }}</span>
+        </div>
+        <div class="review-field">
+          <span class="review-field__label">Document URL</span>
+          <a class="review-field__link" [href]="r.documentUrl" target="_blank" rel="noopener">
+            {{ r.documentUrl }}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </div>
+        <div class="review-field">
+          <span class="review-field__label">Items count</span>
+          <span class="review-field__value">{{ r.itemCount }}</span>
+        </div>
+        @if (r.adminNote) {
+          <div class="review-field">
+            <span class="review-field__label">Previous note</span>
+            <span class="review-field__value review-field__value--note">{{ r.adminNote }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Actions (only if PENDING) -->
+      @if (r.status === 'PENDING') {
+        <div class="review-panel__actions">
+          <div class="review-reject-group">
+            <label for="adminNote">Rejection reason (optional)</label>
+            <textarea
+              id="adminNote"
+              rows="2"
+              placeholder="e.g. Off-topic content, broken link…"
+              [value]="reviewNote()"
+              (input)="reviewNote.set($any($event.target).value)"
+            ></textarea>
+          </div>
+          <div class="review-btns">
+            <button
+              type="button"
+              class="btn btn--danger"
+              [disabled]="reviewSubmitting()"
+              (click)="rejectReview()"
+            >
+              @if (reviewSubmitting()) { … } @else { ❌ Reject }
+            </button>
+            <button
+              type="button"
+              class="btn btn--success"
+              [disabled]="reviewSubmitting()"
+              (click)="approveReview()"
+            >
+              @if (reviewSubmitting()) { … } @else { ✅ Approve and publish }
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="review-panel__actions">
+          <button type="button" class="btn btn--ghost" (click)="closeReview()">Close</button>
+        </div>
+      }
+
+    </div>
+  </div>
+}

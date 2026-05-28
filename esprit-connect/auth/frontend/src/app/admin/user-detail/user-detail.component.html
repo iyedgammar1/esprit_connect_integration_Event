@@ -1,0 +1,87 @@
+<div class="page">
+  <p>
+    <a [routerLink]="isPendingRequest ? ['/admin/users'] : ['/admin/users']"
+       [queryParams]="isPendingRequest ? { status: 'PENDING_ADMIN_REVIEW' } : {}"
+    >{{ i18n.t('adminBackList') }}</a>
+  </p>
+
+  @if (err) { <p class="err">{{ err }}</p> }
+  @if (msg) { <p class="ok">{{ msg }}</p> }
+
+  @if (user) {
+    <div class="detail-header">
+      @if (user.avatarUrl) {
+        <img [src]="user.avatarUrl" alt="" class="detail-avatar" />
+      }
+      <div>
+        <h1>{{ user.firstName }} {{ user.lastName }}</h1>
+        <span class="status-badge" [attr.data-status]="user.status">{{ user.status }}</span>
+      </div>
+    </div>
+
+    @if (user.status === 'PENDING_ADMIN_REVIEW') {
+      <div class="review-panel">
+        <h2 class="review-panel__title">{{ i18n.t('adminReviewTitle') }}</h2>
+        <p class="review-panel__body">{{ i18n.t('adminReviewBody') }}</p>
+        <div class="review-panel__actions">
+          <button type="button" class="btn btn--approve" [disabled]="loading" (click)="approve()">
+            {{ i18n.t('adminApprove') }}
+          </button>
+          <button type="button" class="btn btn--reject" [disabled]="loading" (click)="reject()">
+            {{ i18n.t('adminReject') }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <h2 class="section-title">{{ i18n.t('adminGeneralInfo') }}</h2>
+    <dl class="detail-dl">
+      <dt>Id</dt>        <dd>{{ user.id }}</dd>
+      <dt>{{ i18n.t('adminColEmail') }}</dt>     <dd>{{ user.email }}</dd>
+      <dt>{{ i18n.t('adminColRole') }}</dt>      <dd>{{ user.role }}</dd>
+      <dt>{{ i18n.t('adminColStatus') }}</dt>    <dd>{{ user.status }}</dd>
+      <dt>{{ i18n.t('adminEmailVerified') }}</dt><dd>{{ user.emailVerified ? i18n.t('adminYes') : i18n.t('adminNo') }}</dd>
+      <dt>{{ i18n.t('adminCreatedAt') }}</dt>   <dd>{{ user.createdAt | date:'short' }}</dd>
+      <dt>{{ i18n.t('adminLastLogin') }}</dt><dd>{{ user.lastLogin ? (user.lastLogin | date:'short') : '—' }}</dd>
+    </dl>
+
+    @if (user.role === 'STUDENT') {
+      <h2 class="section-title">{{ i18n.t('adminStudentInfo') }}</h2>
+      <dl class="detail-dl">
+        <dt>{{ i18n.t('regStudentId') }}</dt><dd>{{ user.studentId ?? '—' }}</dd>
+        <dt>{{ i18n.t('regDateOfBirth') }}</dt>  <dd>{{ user.dateOfBirth ?? '—' }}</dd>
+        <dt>{{ i18n.t('regFieldOfStudy') }}</dt>            <dd>{{ user.fieldOfStudy ?? '—' }}</dd>
+        <dt>{{ i18n.t('regInstitution') }}</dt>        <dd>{{ user.institution ?? '—' }}</dd>
+        @if (additionalDegreesList().length > 0) {
+          <dt>{{ i18n.t('adminAdditionalDegrees') }}</dt>
+          <dd>
+            <ul>
+              @for (deg of additionalDegreesList(); track $index) {
+                <li>{{ deg.fieldOfStudy }} — {{ deg.institution }}</li>
+              }
+            </ul>
+          </dd>
+        }
+      </dl>
+    }
+
+    @if (user.location || user.willingHelp || user.seekingHelp) {
+      <h2 class="section-title">{{ i18n.t('adminAdvancedInfo') }}</h2>
+      <dl class="detail-dl">
+        @if (user.location) { <dt>{{ i18n.t('regLocation') }}</dt><dd>{{ user.location }}</dd> }
+        @if (user.willingHelp) { <dt>{{ i18n.t('regStepWilling') }}</dt><dd>{{ user.willingHelp }}</dd> }
+        @if (user.seekingHelp) { <dt>{{ i18n.t('regStepSeeking') }}</dt><dd>{{ user.seekingHelp }}</dd> }
+      </dl>
+    }
+
+    @if (!isPendingRequest) {
+      <h2 class="section-title">{{ i18n.t('adminActions') }}</h2>
+      <div class="actions">
+        <button type="button" class="btn" (click)="setStatus('ACTIVE')" [disabled]="loading">{{ i18n.t('adminActivate') }}</button>
+        <button type="button" class="btn" (click)="setStatus('PENDING')" [disabled]="loading">{{ i18n.t('adminSetPending') }}</button>
+        <button type="button" class="btn btn--danger" (click)="setStatus('BANNED')" [disabled]="loading">{{ i18n.t('adminBan') }}</button>
+        <button type="button" class="btn btn--danger btn--outline" (click)="remove()">{{ i18n.t('adminDelete') }}</button>
+      </div>
+    }
+  }
+</div>

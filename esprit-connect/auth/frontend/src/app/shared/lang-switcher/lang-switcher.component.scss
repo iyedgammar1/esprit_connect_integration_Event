@@ -1,0 +1,126 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.ec-lang {
+  position: relative;
+  display: inline-block;
+  z-index: 130;
+}
+
+.ec-lang__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  min-width: 4.25rem;
+  padding: 0.3rem 0.5rem;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #6b7280;
+  font: inherit;
+  line-height: 1;
+  white-space: nowrap;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+}
+
+.ec-lang__flag {
+  flex: 0 0 auto;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
+.ec-lang__code {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.ec-lang__chev {
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  margin-left: 0.1rem;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  transition: transform 0.15s ease;
+}
+
+.ec-lang--open .ec-lang__chev {
+  transform: rotate(180deg);
+}
+
+.ec-lang__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  margin: 0;
+  padding: 0.35rem 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  min-width: 10rem;
+  z-index: 200;
+
+  li {
+    margin: 0;
+    padding: 0;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 1rem;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    color: #374151;
+    white-space: nowrap;
+
+    &:hover,
+    &[aria-selected='true'] {
+      background: #f3f4f6;
+    }
+  }
+}
+
+.ec-lang__menu-label {
+  flex: 1 1 auto;
+  line-height: 1.2;
+}
+
+:host(.lang-switcher--fixed) {
+  position: fixed;
+  top: 0.75rem;
+  right: 1rem;
+  z-index: 200;
+}

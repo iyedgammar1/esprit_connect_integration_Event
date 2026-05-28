@@ -1,0 +1,144 @@
+﻿<div class="settings-grid">
+  <section class="card settings-panel">
+    <div class="panel-title">
+      <h1>Mentoring</h1>
+      <nav class="module-icons" aria-label="Mentoring navigation">
+        <a routerLink="/mentoring/find" class="module-nav-icon" aria-label="Find a Mentor">
+          <span class="ec-icon icon-home"></span>
+        </a>
+        <a routerLink="/mentoring/relationships" class="module-nav-icon" aria-label="Mentoring Relationships">
+          <span class="ec-icon icon-groups"></span>
+        </a>
+        <a routerLink="/mentoring/settings" class="module-nav-icon" aria-label="Settings">
+          <span class="ec-icon icon-gear active"></span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="limit-row">
+      <label>Maximum number of people I want to mentor at a time</label>
+      <p class="limit-validation-error" *ngIf="limitError" role="alert">{{ limitError }}</p>
+      <div class="counter">
+        <button type="button" (click)="decrease()" [disabled]="savingLimit">−</button>
+        <input
+          type="number"
+          [value]="form.maxMentees"
+          (input)="onLimitInput($event)"
+          min="0"
+          max="1"
+          step="1"
+          [class.invalid]="limitInvalid"
+          aria-label="Maximum mentees" />
+        <button type="button" (click)="increase()" [disabled]="savingLimit">+</button>
+      </div>
+      <div class="limit-feedback">
+        <span class="alert success inline" *ngIf="limitMessage">{{ limitMessage }}</span>
+      </div>
+      <button
+        type="button"
+        class="red-text-button"
+        [disabled]="limitInvalid || savingLimit"
+        [class.disabled]="limitInvalid || savingLimit"
+        (click)="saveLimit()">
+        {{ savingLimit ? 'Saving...' : 'Update mentee limit' }}
+      </button>
+    </div>
+
+    <h2>Mentoring Settings</h2>
+    <div class="settings-columns help-columns">
+      <div class="setting-column">
+        <h3><span class="ec-icon setting-title-icon icon-life-ring" aria-hidden="true"></span>Offer Help</h3>
+        <label *ngFor="let option of helpOptions">
+          <input type="checkbox" [checked]="isChecked('offerHelpOptions', option.key)" (change)="toggle('offerHelpOptions', option.key, $event)" />
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+      <div class="setting-column">
+        <h3>Seek Help</h3>
+        <label *ngFor="let option of helpOptions">
+          <input type="checkbox" [checked]="isChecked('seekHelpOptions', option.key)" (change)="toggle('seekHelpOptions', option.key, $event)" />
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-columns goal-columns">
+      <div class="setting-column">
+        <h3><span class="ec-icon setting-title-icon icon-mentoring" aria-hidden="true"></span>Offer Mentoring</h3>
+        <label *ngFor="let option of goalOptions">
+          <input type="checkbox" [checked]="isChecked('offerMentoringGoals', option.key)" (change)="toggle('offerMentoringGoals', option.key, $event)" />
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+      <div class="setting-column">
+        <h3>Seek Mentoring</h3>
+        <label *ngFor="let option of goalOptions">
+          <input type="checkbox" [checked]="isChecked('seekMentoringGoals', option.key)" (change)="toggle('seekMentoringGoals', option.key, $event)" />
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </div>
+
+    <h2 class="location-section-title">Your location</h2>
+    <p class="location-hint">Add your exact location to appear on the mentors map for other users.</p>
+
+    <div class="location-search-row">
+      <input type="text" [(ngModel)]="locationSearch" placeholder="Search address or city (e.g. Tunis, L'aouina)" />
+      <button type="button" class="btn-search" (click)="searchLocation()" [disabled]="locationSearching">Search</button>
+    </div>
+
+    <ul class="geocode-results" *ngIf="geocodeResults.length">
+      <li *ngFor="let result of geocodeResults">
+        <button type="button" (click)="selectGeocodeResult(result)">{{ result.displayName }}</button>
+      </li>
+    </ul>
+
+    <div class="location-fields">
+      <label>
+        <span>Location name</span>
+        <input type="text" [(ngModel)]="locationForm.locationLabel" />
+      </label>
+      <label class="full-row">
+        <span>Address</span>
+        <input type="text" [(ngModel)]="locationForm.locationAddress" />
+      </label>
+      <label>
+        <span>City</span>
+        <input type="text" [(ngModel)]="locationForm.locationCity" />
+      </label>
+      <label>
+        <span>Country</span>
+        <input type="text" [(ngModel)]="locationForm.locationCountry" />
+      </label>
+    </div>
+
+    <app-mentors-area-map
+      class="location-picker-map"
+      [pickerMode]="true"
+      [pickerLat]="locationForm.locationLatitude"
+      [pickerLng]="locationForm.locationLongitude"
+      [centerLat]="locationForm.locationLatitude || 36.8065"
+      [centerLng]="locationForm.locationLongitude || 10.1815"
+      [zoom]="13"
+      [compact]="true"
+      (pickerChange)="onPickerChange($event)">
+    </app-mentors-area-map>
+
+    <div class="alert success" *ngIf="locationMessage">{{ locationMessage }}</div>
+    <div class="alert error" *ngIf="locationError">{{ locationError }}</div>
+    <button type="button" class="red-text-button save-location" (click)="saveLocation()">Update location</button>
+
+    <div class="alert success" *ngIf="settingsMessage">{{ settingsMessage }}</div>
+    <div class="alert error" *ngIf="settingsError">{{ settingsError }}</div>
+    <button
+      type="button"
+      class="red-text-button save-settings"
+      [disabled]="savingSettings"
+      [class.disabled]="savingSettings"
+      (click)="saveSettings()">
+      {{ savingSettings ? 'Saving...' : 'Update mentorship settings' }}
+    </button>
+  </section>
+
+  <app-ai-mentor-matching-card></app-ai-mentor-matching-card>
+</div>

@@ -1,0 +1,99 @@
+<aside class="esprit-left-sidebar-col esprit-sidebar-sticky">
+  <div class="ec-card p-3 mb-2" *ngIf="nav.isLoggedIn()">
+    <div class="d-flex flex-column align-items-center pb-2 mb-2" style="border-bottom:1px solid var(--card-border)">
+      <div class="ec-avatar ec-avatar-xl mb-2 mt-1" [ngClass]="nav.avatarClass()">
+        {{ nav.avatarInitial() }}
+      </div>
+      <div class="fw-semibold text-center" style="color:var(--text);font-size:0.9rem">
+        {{ nav.displayName() }}
+      </div>
+      <span style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:#FFF5F5;color:#ED1C24;padding:2px 8px;border-radius:4px;margin-top:4px">
+        {{ nav.role() }}
+      </span>
+    </div>
+  </div>
+
+  <div class="ec-card p-2 mb-2">
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/home')">
+      <i class="bi bi-house-fill"></i><span>Home</span>
+    </a>
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/feed')">
+      <i class="bi bi-rss-fill"></i><span>Feed</span>
+    </a>
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/profile')">
+      <i class="bi bi-person-circle"></i><span>Mon Profil</span>
+    </a>
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/my-posts')">
+      <i class="bi bi-journal-text"></i><span>Mes Publications</span>
+    </a>
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/bookmarks')">
+      <i class="bi bi-bookmark-fill"></i><span>Favoris</span>
+    </a>
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/notifications')">
+      <i class="bi bi-bell-fill"></i><span>Notifications</span>
+    </a>
+
+    <div class="esprit-nav-item" (click)="toggleMenu('mentoring')">
+      <i class="bi bi-mortarboard-fill"></i>
+      <span class="flex-grow-1">Mentorat</span>
+      <i class="bi" [ngClass]="openMenus['mentoring'] ? 'bi-chevron-up' : 'bi-chevron-down'" style="font-size:0.7rem;opacity:0.6"></i>
+    </div>
+    <div *ngIf="openMenus['mentoring']" class="esprit-nav-sub">
+      <a href="javascript:void(0)" (click)="nav.goSocial('/mentoring/find')">Trouver un mentor</a>
+      <a href="javascript:void(0)" (click)="nav.goSocial('/mentoring/relationships')">Relations de mentorat</a>
+      <a href="javascript:void(0)" (click)="nav.goSocial('/mentoring/settings')">Paramètres</a>
+      <a href="javascript:void(0)" (click)="nav.goSocial('/mentoring/mentors')">Annuaire des mentors</a>
+    </div>
+
+    <div class="esprit-nav-item" (click)="toggleMenu('jobs')">
+      <i class="bi bi-briefcase-fill"></i>
+      <span class="flex-grow-1">Offres d'emploi</span>
+      <i class="bi" [ngClass]="openMenus['jobs'] ? 'bi-chevron-up' : 'bi-chevron-down'" style="font-size:0.7rem;opacity:0.6"></i>
+    </div>
+    <div *ngIf="openMenus['jobs']" class="esprit-nav-sub">
+      <a href="javascript:void(0)" (click)="nav.goSocial('/feed?filter=JOB_SHARE')">Toutes les offres</a>
+      <a href="javascript:void(0)" (click)="nav.goSocial('/search?q=stage')">Stages</a>
+      <a href="javascript:void(0)" (click)="nav.goSocial('/search?q=CDI')">CDI / CDD</a>
+    </div>
+
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/feed?filter=ARTICLE')">
+      <i class="bi bi-images"></i><span>Photos</span>
+    </a>
+
+    <div class="esprit-nav-item" (click)="toggleMenu('groups')">
+      <i class="bi bi-people-fill"></i>
+      <span class="flex-grow-1">Groupes</span>
+      <i class="bi" [ngClass]="openMenus['groups'] ? 'bi-chevron-up' : 'bi-chevron-down'" style="font-size:0.7rem;opacity:0.6"></i>
+    </div>
+    <div *ngIf="openMenus['groups']" class="esprit-nav-sub">
+      <a href="javascript:void(0)" (click)="nav.goSocial('/members')">Mes groupes</a>
+      <a href="javascript:void(0)" (click)="nav.goSocial('/search')">Découvrir</a>
+    </div>
+
+    <div class="esprit-nav-item feed-active" (click)="toggleMenu('events')">
+      <i class="bi bi-calendar-event-fill"></i>
+      <span class="flex-grow-1">Événements</span>
+      <i class="bi" [ngClass]="openMenus['events'] === false ? 'bi-chevron-down' : 'bi-chevron-up'" style="font-size:0.7rem;opacity:0.6"></i>
+    </div>
+    <div *ngIf="openMenus['events'] !== false" class="esprit-nav-sub">
+      <a routerLink="/events" [class.active]="active === 'board'">Event Board</a>
+      <a routerLink="/events/post" [class.active]="active === 'post'">Post an Event</a>
+    </div>
+
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goResources()">
+      <i class="bi bi-folder-fill"></i><span>Ressources</span>
+    </a>
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/home')">
+      <i class="bi bi-info-circle-fill"></i><span>Info & Support</span>
+    </a>
+  </div>
+
+  <div class="ec-card p-2 mb-2" *ngIf="isAdmin">
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/admin/reports')">
+      <i class="bi bi-shield-fill"></i><span>Modération</span>
+    </a>
+    <a class="esprit-nav-item" href="javascript:void(0)" (click)="nav.goSocial('/admin/stats')">
+      <i class="bi bi-bar-chart-fill"></i><span>Statistiques</span>
+    </a>
+  </div>
+</aside>
